@@ -1,0 +1,17 @@
+Limitations
+===========
+
+Author `Artur Sepp <https://github.com/ArturSepp>`_ · :download:`Repository guide <../README.md>` · :download:`CITATION.cff <../CITATION.cff>`
+
+This private build is tested on Windows with Python 3.12. The examples are deterministic teaching cases. Overlapping opportunities are dependent, so a grouped mean cannot be read as an investable path.
+
+The selector assumes a single underlying, a common expiry per package and usable quotes. The account uses the given clock and settlement policy. Stale marks can distort risk and a missing tradable close can prevent replay. An equity stop is evaluated on observed marks and cannot guarantee an exit price or cap losses through gaps.
+
+Settlement and fee assumptions
+-------------------------------
+
+Layer 1 identifies contracts and dates. It supplies no settlement values. The hourly ledger uses a single index observation at expiry. Deribit uses a 30-minute time-weighted average price (TWAP) ending at 08:00 UTC. From 1 August 2026 an in-the-money inverse option settles into an expiring inverse future at the strike. The future then settles in coin, preserving the cash economics. The ledger models the cash result and omits the intermediate future. See `Deribit inverse options <https://support.deribit.com/hc/en-us/articles/31424939096093-Inverse-Options>`_.
+
+Fee inputs are dated assumptions. Lesson five uses the `Deribit fee schedule <https://support.deribit.com/hc/en-us/articles/25944746248989-Fees>`_ reviewed on 26 December 2026 for Friday BTC and ETH inverse options and perpetual hedge rates. The entry cap uses midpoint premium by assumption. The 5 bp hedge fee comes from the replication study. No scenario simulates maker or taker routing. The synthetic path gives no estimate of market performance.
+
+Order queues, market depth, broker margin schedules and operational fills are outside the synthetic demonstration. Historical data adapters and rendering extras are excluded. The MIT licence covers the original software. Users must obtain their own market data and any permissions needed to use it.

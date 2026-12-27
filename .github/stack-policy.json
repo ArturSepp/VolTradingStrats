@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "source_registry": "ArturSepp/scripts/public_registry.json",
+  "import": "vol_trading_strats",
+  "core": [
+    "option_chain_analytics",
+    "qis",
+    "vanilla_option_pricers"
+  ],
+  "optional": [],
+  "forbidden": [
+    "bbg_fetch",
+    "factorlasso",
+    "factormodels",
+    "goal_based_allocation",
+    "optimalportfolios",
+    "privateassets",
+    "stochvolmodels",
+    "trendfollowing"
+  ],
+  "optional_adapters": [],
+  "development_imports": []
+}

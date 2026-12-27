@@ -1,0 +1,40 @@
+name: Required checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  UV_HTTP_RETRIES: "5"
+  UV_HTTP_TIMEOUT: "60"
+  PIP_RETRIES: "5"
+  PIP_TIMEOUT: "60"
+  MPLBACKEND: Agg
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  replication:
+    uses: ./.github/workflows/replication.yml
+  docs:
+    uses: ./.github/workflows/docs.yml
+  required:
+    name: VolTradingStrats required
+    if: always()
+    needs: [ci, replication, docs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the complete success set
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          need = json.loads(os.environ["RESULTS"])
+          if set(need) != {"ci", "replication", "docs"} or any(job.get("result") != "success" for job in need.values()):
+              raise SystemExit("Missing or unsuccessful required job")
+          PY

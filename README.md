@@ -1,0 +1,179 @@
+# VolTradingStrats
+
+*Author [Artur Sepp](https://github.com/ArturSepp) · [Source guide](docs/index.rst) · [CITATION.cff](CITATION.cff)*
+
+**Private development rehearsal. Redistribution and publication remain on hold.**
+
+VolTradingStrats is a Python library for constructing, backtesting and analysing volatility trading strategies with options. Build option portfolios, simulate delta hedging and execution, and attribute profit and loss to option positions, hedges, transaction costs and funding.
+
+Start with a weekly inverse straddle hedged hourly with a perpetual. Keep the contracts fixed across scenarios and trace the effect of fees, hedge execution and funding on NAV.
+
+Inverse replay requires contiguous rolls, one expiry per roll and stable signed leg weights. The hourly market contains inverse option premiums in coin, an index and a perpetual hedge. The general account uses its own quote and settlement conventions and a five-column model log. Its columns are `timestamp`, `log_type_model`, `trade_id`, `contract`, `allocated_size`.
+
+## Replay a weekly inverse straddle
+
+From the source root, install with `python -m pip install .` in an external Python 3.12 environment. Run `python examples/inverse_straddles.py` or copy the example below. Each block runs independently from this directory. The wheel contains the library. The five tutorials and synthetic study ship with the source.
+
+Start at one coin on 5 January 2024 at 08:00 UTC. Select contracts on Fridays and replay them hourly through 28 February 2025 at 08:00 UTC. The first week seeds the account. Annualised realised volatility is 54.8790% over all 10,080 hourly log returns, against 55% implied.
+
+![Hourly coin NAV falls furthest at a 5 bp hedge fee, followed by 3.5 bp and 1.5 bp.](docs/_static/inverse_straddles.png)
+
+One synthetic path, seed 0. Each paid case fills options at mark and charges 3 basis points (bp) at entry and 1.5 bp on in-the-money delivery. The 12.5% caps use midpoint premium at entry and intrinsic value at expiry. Only the perpetual hedge fee varies. Regenerate with [`python -m tools.figures`](tools/figures.py) using [lesson 5](examples/inverse_straddles.py).
+
+```python
+from option_chain_analytics import OptionsDataDFs
+import vol_trading_strats as vts
+from vol_trading_strats.backtest.inverse import FLOWS
+from vol_trading_strats.synthetic import inverse_random_panel
+
+market = inverse_random_panel(weeks=60, implied_vol=0.55, seed=0)
+clock = market.spot_data.index[::168]  # Fridays at 08:00 UTC
+weekly = OptionsDataDFs(
+    chain_ts=market.chain_ts.loc[market.chain_ts.exchange_time.isin(clock)],
+    spot_data=market.spot_data.loc[clock],
+    ticker="SIM",
+)
+strategy = vts.short_straddles(
+    weekly,
+    max_entry_dte=7,
+    exit_dte=0,
+)
+orders, weights = vts.inverse_orders(weekly, strategy.model_portfolio)
+print(f"{len(orders)} rolls | first trade {orders.entry.iloc[0]:%Y-%m-%d %H:%M} UTC")
+
+books = {}
+rates = {"Zero explicit fees": 0.0, "1.5 bp": 0.00015, "3.5 bp": 0.00035, "5 bp": 0.00050}
+for label, rate in rates.items():
+    costs = vts.Costs(
+        fill=vts.Price.MARK,
+        fee_base=vts.Price.MID,
+        premium_rate=0.0,
+        hedge_rate=rate,
+        underlying_rate=0.0003 if rate else 0.0,
+        delivery_rate=0.00015 if rate else 0.0,
+        premium_cap=0.125 if rate else None,
+    )
+    ledger = vts.backtest_inverse(
+        market,
+        orders,
+        books={"Short Straddle": weights},
+        costs=costs,
+        funding=vts.Funding.TARGET,
+        usd=False,
+        liquidate=True,
+    )
+    ledger.check()
+    books[label] = ledger.hourly.xs("Short Straddle", level=1, axis=1)
+
+print("Cumulative flows in coin | 3.5 bp")
+for flow in FLOWS:
+    print(f"  {flow:18s} {books['3.5 bp'][flow].sum():+z.9f}")
+print("Ending NAV in coin | initial NAV 1")
+for label, hourly in books.items():
+    print(f"  {label:18s} {hourly.nav.iloc[-1]:.9f}")
+```
+
+```text
+59 rolls | first trade 2024-01-12 08:00 UTC
+Cumulative flows in coin | 3.5 bp
+  option             -0.159809555
+  entry_vs_mark      +0.000000000
+  option_fee         -0.039579759
+  perp               +0.174011365
+  execution          +0.000000000
+  hedge_fee          -0.168796027
+  funding            -0.000755043
+Ending NAV in coin | initial NAV 1
+  Zero explicit fees 1.015159528
+  1.5 bp             0.896354814
+  3.5 bp             0.805070980
+  5 bp               0.742635935
+```
+
+At 3.5 bp, the seven signed flows reduce net asset value (NAV) by 0.194929020 coin. Hedge fees account for 0.168796027 coin of that debit. Execution rounds to zero in aggregate even though individual trades cross from mark to last. The zero-explicit-fee case retains execution and funding. Compare the three paid paths to isolate the hedge rate. Each account resizes at its own NAV.
+
+The [fee schedule](https://support.deribit.com/hc/en-us/articles/25944746248989-Fees) was reviewed on 26 December 2026. The midpoint cap base and the 5 bp study rate are modelling assumptions. These scenarios simulate neither order routing nor attainable fills.
+
+## Strategy guide
+
+Exposures can overlap. A volatility position may also carry skew and directional risk.
+
+| Question | Position and interpretation |
+| --- | --- |
+| How does hedged profit and loss vary with the index path and costs? | [`vts.short_straddles`](examples/inverse_straddles.py) sells one put and one call at the same strike. Use the hourly replay to study volatility exposure after hedging. |
+| How do the wings compare? | [`vts.risk_reversals`](docs/api.rst#strategy-presets) buys a 25-delta call and sells a 25-delta put by default. Relative wing prices reflect skew. The position retains directional exposure. |
+| How does the payoff bend around the centre? | [`vts.butterflies`](docs/api.rst#strategy-presets) defaults to equally spaced calls with weights +1, −2, +1. Before premiums, the piecewise linear payoff rises to the middle strike and falls to zero at the upper wing. The Quantitative Finance (QF) volatility butterfly has four legs. |
+
+## The same decisions under two accounts
+
+[Lesson 3](examples/replay_portfolio.py) supplies six dated instructions independently of the selector. Both accounts trade the same three synthetic index calls at 23:00 UTC on business days, close at observed marks and hold no hedge. Each close repeats the lot ID and signed allocation.
+
+```python
+import vol_trading_strats as vts
+from examples.replay_portfolio import independent_calls, replay
+from vol_trading_strats.synthetic import call_panel
+
+market = call_panel()
+model = independent_calls()
+assert list(model.columns) == list(vts.MODEL_PORTFOLIO_COLUMNS)
+for size in (10_000.0, 20_000.0):
+    account = replay(
+        market,
+        model,
+        policy=vts.OptionSettlementPolicy.US_INDEX_OPTION_MARK,
+        deposit=100_000.0,
+        size=size,
+    )
+    account.check_accounting()
+    print(f"Trade level USD {size:,.0f} | ending NAV USD {account.account_ledger.nav.iloc[-1]:,.2f}")
+```
+
+The accounts finish at USD 99,862.25 and USD 99,724.50. Doubling the constant trade level doubles dollar profit and loss along this path.
+
+## Build a model portfolio
+
+A preset and its explicit leg give the same log. Select the call closest to 0.30 delta in the specified band. [Lesson 2](examples/multi_leg.py) extends this construction to linked strikes.
+
+```python
+import vol_trading_strats as vts
+from vol_trading_strats.synthetic import call_panel
+
+panel = call_panel()
+band = {"min": 0.20, "target": 0.30, "max": 0.40}
+calls = vts.long_calls(
+    panel,
+    max_entry_dte=60,
+    exit_dte=30,
+    dte_interval=7,
+    leg1_delta=band,
+    min_bid_ask=0.10,
+)
+explicit = vts.multi_leg(
+    panel,
+    legs=[vts.Leg("C", 1, delta=band)],
+    max_entry_dte=60,
+    exit_dte=30,
+    dte_interval=7,
+    min_bid_ask=0.10,
+)
+assert calls.model_portfolio.equals(explicit.model_portfolio)
+print(len(calls.opportunities), len(calls.portfolio_options), len(calls.model_portfolio))
+```
+
+[Lesson 1](examples/first_success.py) gives 98 overlapping opportunities, three selected calls and six instructions. Only the dated model decisions enter account replay. Future exit values belong to the research results.
+
+## When to use something else
+
+- For equity option screening with entry signals, profit targets and stop-losses, see [Optopsy](https://github.com/goldspanlabs/optopsy).
+- For equity portfolios with option overlays and a Rust engine, see [options_portfolio_backtester](https://github.com/lambdaclass/options_portfolio_backtester).
+- For configurable backtest liquidation or live Deribit connectivity, see NautilusTrader’s [simulated liquidation](https://nautilustrader.io/docs/rust-api-latest/nautilus_backtest/config/struct.SimulatedVenueConfigBuilder.html) and [Deribit integration](https://nautilustrader.io/docs/latest/integrations/deribit/).
+
+## Further reading
+
+[Examples](examples/README.md) · [API](docs/api.rst) · [Input schema](docs/schema.rst) · [Accounting](docs/theory.rst) · [Synthetic paper example](docs/qf.rst) · [Limitations](docs/limitations.rst)
+
+The synthetic examples illustrate conventions. They provide no empirical investment evidence.
+
+## Acknowledgements
+
+We thank ProsperoThePrince for contributing to the research and helping develop the package.

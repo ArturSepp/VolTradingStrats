@@ -1,0 +1,12 @@
+body { color: #20364b; font: 17px/1.58 system-ui, sans-serif; }
+div.document { max-width: 1120px; width: auto; margin: 26px auto; }
+div.body { max-width: 810px; font-family: inherit; }
+div.body h1, div.body h2, div.body h3 { color: #182f47; font-family: inherit; font-weight: 650; }
+div.body h1 { font-size: 2rem; letter-spacing: -.02em; }
+div.body h2 { font-size: 1.38rem; margin-top: 1.5em; }
+div.body h1 + p { font-size: .84rem; color: #516678; }
+div.body a, div.sphinxsidebar a { color:#006e65; }
+div.body pre { background: #f1f6f8; padding: 16px; border-left: 3px solid #007568; }
+div.body img { max-width: 100%; height: auto; }
+div.body table.docutils { border-collapse: collapse; width: 100%; }
+div.body table.docutils td, div.body table.docutils th { border:0; border-bottom:1px solid #dbe3e8; padding: 8px; }

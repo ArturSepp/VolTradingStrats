@@ -1,0 +1,83 @@
+name: Scheduled compatibility and health
+on:
+  schedule:
+    - cron: "19 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  UV_HTTP_RETRIES: "5"
+  UV_HTTP_TIMEOUT: "60"
+  PIP_RETRIES: "5"
+  PIP_TIMEOUT: "60"
+  MPLBACKEND: Agg
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.12.13"
+          python-version: "3.12.14"
+          enable-cache: false
+      - name: Select an external interpreter
+        run: |
+          echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/ss-ci" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/ss-ci/bin" >> "$GITHUB_PATH"
+      - name: Latest compatible Python 3.12 resolution
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          f = Path("pyproject.toml")
+          original = f.read_text()
+          f.write_text(original[:original.index("[tool.uv]")] + original[original.index("[tool.ruff.lint]"):])
+          PY
+          uv sync --upgrade --python 3.12.14 --group test --extra docs
+          git show HEAD:pyproject.toml > pyproject.toml
+          git show HEAD:uv.lock > uv.lock
+          python -B -m pytest -q -m "not local_data"
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.12.13"
+          python-version: "3.12.14"
+          enable-cache: false
+      - name: Select an external interpreter
+        run: |
+          echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/ss-ci" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/ss-ci/bin" >> "$GITHUB_PATH"
+      - name: Check the locked runtime for advisories
+        run: |
+          uv export --locked --no-dev --no-emit-project --no-hashes --output-file "$RUNNER_TEMP/runtime.txt" --quiet
+          uvx --from pip-audit==2.9.0 pip-audit --disable-pip --no-deps -r "$RUNNER_TEMP/runtime.txt"
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.12.13"
+          python-version: "3.12.14"
+          enable-cache: false
+      - name: Select an external interpreter
+        run: |
+          echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/ss-ci" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/ss-ci/bin" >> "$GITHUB_PATH"
+      - name: Locked Python 3.12 build
+        run: uv sync --locked --python 3.12.14 --group test --extra docs
+      - name: Check published references
+        run: python -B -m sphinx -E -W --keep-going -b linkcheck docs "$RUNNER_TEMP/linkcheck"

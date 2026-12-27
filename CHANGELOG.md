@@ -1,0 +1,53 @@
+# Changelog
+
+## Unreleased · 0.4.0.dev1+private
+
+**ATM selection can change.** When `forward_price` is unavailable or invalid,
+the selector now uses the dated forward in `underlying_price` before the
+index or spot. Both forward fields take precedence over spot references.
+
+**Optional inverse option fees.** `Costs` keeps its four positional arguments.
+The new keyword-only fields `underlying_rate=0.0`, `delivery_rate=0.0` and
+`premium_cap=None` leave existing results unchanged by default.
+
+- Charge the underlying rate per absolute net unit at entry and the delivery
+  rate on positive intrinsic at expiry. The cap limits these rates to a
+  fraction of the fee-base premium and intrinsic respectively. The existing
+  proportional premium charge remains uncapped.
+- Convert each charge at its posting index for USD accounts. Deduct delivery
+  before sizing the next roll, even when the final hedge stays open.
+  A partial last roll pays no delivery.
+- Positions retain entry fees only. A shared hour combines outgoing delivery
+  and incoming entry in `option_fee`. Each roll includes its own charges.
+- Added `inverse_random_panel` and a fifth offline tutorial. Select weekly
+  short straddles on one seeded path and reconcile four fee cases against
+  the same hourly market and contracts.
+- The source guide now opens with the inverse ledger. All five tutorials
+  run offline. The figure runner also plots hourly NAV for the paid cases.
+
+## 0.3.0.dev1+private · Previous rehearsal
+
+- Set `exit_dte=0` to hold through expiry. The selector records settlement
+  at the first observed session at or after expiry and leaves exit values
+  and mark returns missing. The account values settlement.
+- Use `inverse_orders(data, model_portfolio)` to turn whole-lot instructions
+  into dated rolls and signed leg weights for `backtest_inverse`. Explicit
+  closes must coincide with expiry. A final roll can remain open.
+- Selection checks that `source_time`, when supplied, is time-zone-aware
+  and no later than the observation.
+
+**Breaking change.** The distribution is now `vol-trading-strats`. Replace
+`import sigma_strats as ss` with `import vol_trading_strats as vts` and update
+references to the local alias. The old import has been removed. The rename
+itself preserved the existing symbols, defaults and calculations.
+
+The package now requires OptionChainAnalytics 6.2.0 or later. This
+development build declares the MIT licence for the original software
+and includes the licence and attribution notices in both archives.
+
+## 0.2.0.dev5+private · Previous rehearsal
+
+- Split model construction and account replay with a five-column event interface.
+- Added multi-leg selection, option strategy presets and optional equity stops.
+- Included four deterministic examples and a synthetic inverse-option study.
+- Restricted the engineering rehearsal to Python 3.12 and the docs extra.

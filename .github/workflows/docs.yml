@@ -1,0 +1,35 @@
+name: Documentation
+on:
+  workflow_call:
+permissions:
+  contents: read
+env:
+  UV_HTTP_RETRIES: "5"
+  UV_HTTP_TIMEOUT: "60"
+  PIP_RETRIES: "5"
+  PIP_TIMEOUT: "60"
+  MPLBACKEND: Agg
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.12.13"
+          python-version: "3.12.14"
+          enable-cache: false
+      - name: Select an external interpreter
+        run: |
+          echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/ss-ci" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/ss-ci/bin" >> "$GITHUB_PATH"
+      - name: Locked Python 3.12 build
+        run: uv sync --locked --python 3.12.14 --group test --extra docs
+      - name: Strict Sphinx build and reference health
+        run: |
+          python -B -m sphinx -E -W --keep-going -b html -d "$RUNNER_TEMP/doctrees" docs "$RUNNER_TEMP/html"
+          python -B .github/contracts.py links "$RUNNER_TEMP/html"

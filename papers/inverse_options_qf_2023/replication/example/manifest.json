@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "tables": {
+    "archive_check.csv": {
+      "source": "replication.run.offline() from OCA inverse_panel, 60 simulated weeks",
+      "scenario": "Synthetic unrounded QIS metrics",
+      "sha256": "cc4af79c555428e429eecc8d331c4e670425ef36fe0c70e5931b3cb841b1145e",
+      "rows": 2,
+      "window_utc": "2024-01-05 08:00:00+00:00 to 2025-02-28 08:00:00+00:00",
+      "units": "percent (including R²), dimensionless Sharpe, skew and beta",
+      "precision": "source decimals"
+    },
+    "published.csv": {
+      "source": "replication.run.offline() from OCA inverse_panel, 60 simulated weeks",
+      "scenario": "Synthetic rounded example",
+      "sha256": "d170f8c04e936d1a879f1384a2738190f6bc7de00b7743bcfba455f68f44f871",
+      "rows": 2,
+      "window_utc": "2024-01-05 08:00:00+00:00 to 2025-02-28 08:00:00+00:00",
+      "units": "percent (including R²), dimensionless Sharpe, skew and beta",
+      "precision": {
+        "total": 1,
+        "cagr": 1,
+        "vol": 1,
+        "sharpe": 2,
+        "maxdd": 0,
+        "skew": 1,
+        "alpha": 1,
+        "beta": 2,
+        "r2": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+VolTradingStrats
+
+Copyright (c) 2023–2026 Artur Sepp. See LICENSE for the MIT terms
+covering the original software in this snapshot. Earlier grants remain
+in effect. Third-party components retain their own terms.
+
+ProsperoThePrince contributed to the research and package development,
+including earlier versions of the strategy configuration and comments.
+
+The repository uses tools adapted from OptionChainAnalytics. Its MIT
+notice is retained in .github/OCA-LICENSE.txt.
+
+OptionChainAnalytics, QuantInvestStrats and VanillaOptionPricers are separate
+dependencies. Retain their authorship and third-party notices, including the
+numerical methods credited to Peter Jäckel in VanillaOptionPricers. No
+dependency code or market data is bundled. The paper demonstration uses
+synthetic observations. See the article credit in CITATION.cff.

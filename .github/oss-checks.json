@@ -1,0 +1,149 @@
+{
+  "version": "1.0.0",
+  "repository": "VolTradingStrats",
+  "package": "vol_trading_strats",
+  "python_environment": "VolTradingStrats312",
+  "lint_paths": [
+    "src/*.py",
+    "tests/*.py",
+    "examples/*.py",
+    "papers/*.py",
+    "tools/*.py",
+    ".github/*.py"
+  ],
+  "lint_select": "E9,F63,F7,F82,TID251",
+  "preflight": [
+    {
+      "paths": [
+        "*"
+      ],
+      "command": [
+        "-B",
+        ".github/contracts.py",
+        "source"
+      ]
+    }
+  ],
+  "docs": [
+    [
+      "-B",
+      "-m",
+      "sphinx",
+      "-E",
+      "-W",
+      "--keep-going",
+      "-b",
+      "html",
+      "-d",
+      "{output}/doctrees",
+      "docs",
+      "{output}/html"
+    ],
+    [
+      "-B",
+      ".github/contracts.py",
+      "links",
+      "{output}/html"
+    ]
+  ],
+  "tests": [
+    [
+      "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-m",
+      "not local_data",
+      "--junitxml={output}/ci.xml",
+      "-o",
+      "cache_dir={output}/pytest"
+    ],
+    [
+      "-B",
+      ".github/results.py",
+      "{output}/ci.xml"
+    ],
+    [
+      "-B",
+      ".github/contracts.py",
+      "paper"
+    ]
+  ],
+  "remote_only": [
+    "Hosted runner and protected branches",
+    "Live compatibility, audit and public link status"
+  ],
+  "required_jobs": [
+    "ci",
+    "replication",
+    "docs"
+  ],
+  "workflow_inventory": {
+    "ci": {
+      "test": [
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+        "Select an external interpreter",
+        "Locked Python 3.12 build",
+        "Fresh syntax, runtime boundaries and lint",
+        "Run source tests and confirm numerical contracts were collected",
+        "Inspect the source archive and exercise the wheel offline"
+      ]
+    },
+    "docs": {
+      "build": [
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+        "Select an external interpreter",
+        "Locked Python 3.12 build",
+        "Strict Sphinx build and reference health"
+      ]
+    },
+    "health": {
+      "compatibility": [
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+        "Select an external interpreter",
+        "Latest compatible Python 3.12 resolution"
+      ],
+      "audit": [
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+        "Select an external interpreter",
+        "Check the locked runtime for advisories"
+      ],
+      "links": [
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+        "Select an external interpreter",
+        "Locked Python 3.12 build",
+        "Check published references"
+      ]
+    },
+    "release": {
+      "validation": [],
+      "hold": [
+        "Hold all artifacts"
+      ]
+    },
+    "replication": {
+      "inverse-options": [
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+        "Select an external interpreter",
+        "Locked Python 3.12 build",
+        "Reconcile hourly accounts and synthetic QF reference"
+      ]
+    },
+    "required": {
+      "ci": [],
+      "replication": [],
+      "docs": [],
+      "required": [
+        "Require the complete success set"
+      ]
+    }
+  },
+  "consumers": [],
+  "audit": false
+}

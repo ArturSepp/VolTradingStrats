@@ -1,0 +1,22 @@
+name: Private release rehearsal
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  UV_HTTP_RETRIES: "5"
+  UV_HTTP_TIMEOUT: "60"
+  PIP_RETRIES: "5"
+  PIP_TIMEOUT: "60"
+  MPLBACKEND: Agg
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  validation:
+    uses: ./.github/workflows/required.yml
+  hold:
+    needs: validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Hold all artifacts
+        run: echo "Validation only. Publication disabled."

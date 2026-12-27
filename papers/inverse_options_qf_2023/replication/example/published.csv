@@ -1,0 +1,3 @@
+table,coin,series,total,cagr,vol,sharpe,maxdd,skew,alpha,beta,r2
+3,SIM,SIM,46.1,39.2,23.0,1.7,-7.0,0.0,-0.0,1.0,100.0
+3,SIM,Short Straddle,427.5,326.2,3.9,83.05,-0.0,0.9,146.9,-0.01,0.0

@@ -1,0 +1,62 @@
+Installation and first portfolio
+================================
+
+Author `Artur Sepp <https://github.com/ArturSepp>`_ · :download:`Repository guide <../README.md>` · :download:`CITATION.cff <../CITATION.cff>`
+
+Run these commands in the source root with a dedicated Python 3.12 environment. Keep its interpreter outside the repository. The development wheel includes the library alone. Tutorials and the synthetic study come with the source.
+
+.. code-block:: console
+
+   $ python -m pip install .
+   $ python examples/first_success.py
+   $ python examples/multi_leg.py
+   $ python examples/replay_portfolio.py
+   $ python examples/execution_sensitivity.py
+   $ python examples/inverse_straddles.py
+
+From quotes to instructions
+----------------------------
+
+.. code-block:: python
+
+   import vol_trading_strats as vts
+   from vol_trading_strats.synthetic import call_panel
+
+   panel = call_panel()
+   research = vts.long_calls(
+       panel, max_entry_dte=60, exit_dte=30, dte_interval=7,
+       leg1_delta={"min": 0.20, "target": 0.30, "max": 0.40},
+       min_bid_ask=0.10,
+   )
+   model = research.model_portfolio
+   assert len(research.opportunities) == 98
+   assert len(model) == 6
+
+The OptionChainAnalytics (OCA) generator supplies a deterministic index panel. The first observation seeds the account. The selector chooses the longest eligible expiry while flat. Three calls qualify for this schedule.
+
+Replay the same decisions
+-------------------------
+
+.. code-block:: python
+
+   account = vts.backtest_account_portfolio(
+       panel, model_portfolio=model,
+       account_specs=vts.AccountSpecs(
+           initial_deposit_usd=100_000.0, trade_level_usd=10_000.0,
+           portfolio_sizing=vts.PortfolioSizing.USD_CONSTANT_TRADE_LEVEL,
+           delta_hedging=vts.DeltaHedging.NONE,
+       ),
+       settlement_policy=vts.OptionSettlementPolicy.US_INDEX_OPTION_MARK,
+       account_portfolio_event_freq="B", hour_offset=23,
+   )
+   account.check_accounting()
+   assert round(account.account_ledger.nav.iloc[-1], 2) == 99_862.25
+
+The final net asset value (NAV) is in dollars. The independent schedule in ``examples/replay_portfolio.py`` produces the same account path.
+
+.. figure:: _static/size.png
+   :alt: Doubling the simulated call position doubles dollar profit and loss at every observation.
+
+   On these three synthetic index calls, increasing the constant trade level from USD 10,000 to USD 20,000 doubles dollar profit and loss. Both accounts start at USD 100,000 with no hedge. Regenerate with ``python -m tools.figures`` using ``examples/replay_portfolio.py``.
+
+For a different clock, run the fifth tutorial. It selects weekly inverse straddles on Fridays at 08:00 UTC and replays the same orders on hourly observations of options and a perpetual. See :doc:`schema` for the inputs to each account.

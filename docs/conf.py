@@ -1,0 +1,12 @@
+project = "VolTradingStrats"
+author = "Artur Sepp and contributors"
+release = "0.4.0.dev1+private"
+html_title = "VolTradingStrats · Private rehearsal"
+html_theme = "alabaster"
+html_theme_options = {"show_powered_by": False, "fixed_sidebar": True}
+html_static_path = ["_static"]
+html_copy_source = False
+html_show_sourcelink = False
+html_show_sphinx = False
+html_css_files = ["guide.css"]
+exclude_patterns = ["_build"]
