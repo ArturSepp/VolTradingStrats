@@ -2,7 +2,7 @@
 
 *Author [Artur Sepp](https://github.com/ArturSepp) · [Source guide](docs/index.rst) · [CITATION.cff](CITATION.cff)*
 
-**Private development rehearsal. Redistribution and publication remain on hold.**
+**GitHub source preview for Python 3.12.** Install from this repository. The `+private` version suffix marks a local build that cannot be uploaded to PyPI.
 
 VolTradingStrats is a Python library for constructing, backtesting and analysing volatility trading strategies with options. Build option portfolios, simulate delta hedging and execution, and attribute profit and loss to option positions, hedges, transaction costs and funding.
 
