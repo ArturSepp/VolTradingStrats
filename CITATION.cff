@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Private development build for internal reproducibility. Cite the paper separately."
+message: "Cite this software with its Git commit. Cite the paper separately."
 type: software
 title: VolTradingStrats
 version: 0.4.0.dev1+private
