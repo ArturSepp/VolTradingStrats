@@ -1,5 +1,5 @@
 {
-  "CHANGELOG.md": "3e9ac648c3a8487da80e30ebf065807abfae525a3ef18fb9b7af85f72f059427",
+  "CHANGELOG.md": "f7658e30c2e892dad5b3c3f473be86659192f153c1a39190cef30577fd064b17",
   "CITATION.cff": "0da00f1e2570a0e7e4a89ec46b4333e05bcba32c52b59d4618bbe157e281e354",
   "CODE_OF_CONDUCT.md": "df589352bc058cc5e54c822d0651b36370019867443f1237170438dc47db1d5a",
   "CONTRIBUTING.md": "124bf0f0a921f4672714801eab988d76a6d174c35149e630a62e252dbeab89cd",
@@ -29,7 +29,7 @@
   "examples/multi_leg.py": "1433497285b1067f28edf886fe1698d11cf41d7fc3c7f8cfc55d812aa05b01ae",
   "examples/replay_portfolio.py": "28d5f8cab8c6fd4b1d6445167e3f67e5fd915974644fb84d3fe37200fa0910ed",
   "papers/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "papers/crypto_options_qf_2024/README.md": "b84d5c8aca7af46ac111d9c57bedaf4fa40a75d72ea2d8bcd0765b0ee7dd2ed7",
+  "papers/crypto_options_qf_2024/README.md": "b1585f847ea0a92e281ee968451edce69a3418ac9692801574f5ed4f04835fc0",
   "papers/crypto_options_qf_2024/__init__.py": "bd0cc2d183882ff90bf03b7a2669d5477b7408616f1a932c778711fff84be4aa",
   "papers/crypto_options_qf_2024/replication/DERIBIT_HISTORY.md": "51da89d92a35d6a25ad7df79184d355f8ffb1b37cc708d92ffb6bcbfe1ea4c05",
   "papers/crypto_options_qf_2024/replication/EXHIBITS.md": "bf710adf55b5a424ee7951fd9211465daa46613f574cf22849ca12f1a2480019",
@@ -64,7 +64,7 @@
   "papers/crypto_options_qf_2024/replication/trace.py": "fc5a4b160d545474cdfc85b7dfa126bf94925401d2d46db3c36b759e40a3a04f",
   "papers/crypto_options_qf_2024/replication/trades.py": "fd4f6ee0df90e55051434f90b9dc622e868e7a6ed7b1fa407aa1a529582245db",
   "papers/crypto_options_qf_2024/replication/validation.py": "badfa27354aa76174a16abbfe9e6e9050a690b163ebf46ca4a7c862a4cadd273",
-  "pyproject.toml": "313281fc49884af7d3a163cca2005381d6b1cbae146b032777be9f5187525a5a",
+  "pyproject.toml": "c30a2dfe0bd0f7a696d94490533b613ee26d628d192d87f4961224fccc760a63",
   "src/vol_trading_strats/__init__.py": "264223028a3a83ab69b940a5e7d8a227a44cfa88196083f547c0e4be4ee0aa8f",
   "src/vol_trading_strats/backtest/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "src/vol_trading_strats/backtest/account.py": "e224568f016a1a8e8cc7e16403a7d63e9a71c8bf5f1d9c706743efdbc6c2c8b6",
@@ -109,5 +109,5 @@
   "tests/test_venue_fees.py": "67952f16ff7b034065d40d97a9c838198f173c3cb676332c70573f9013d70390",
   "tools/figures.py": "49de5a59bc639521c4ff70efca81e734a2533cab1ec766ed2de2bdaa31e51a3f",
   "tools/verify_distribution.py": "09faf855b96c2556e181b74a0856aaf24e0d17ad57c3f63ac906d804f2fb08ce",
-  "uv.lock": "9ea737854e0a8bc8d9868a208cf7320aa0e4ca840c8a7a55899b0420981626ba"
+  "uv.lock": "17d0689ff05ebd14cd21062e0a04c2cb500b9089cb2ec6b6bb1a4da07b8562f6"
 }

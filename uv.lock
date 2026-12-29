@@ -22,7 +22,7 @@ constraints = [
     { name = "numba", specifier = "==0.68.1" },
     { name = "numpy", specifier = "==2.5.5" },
     { name = "openpyxl", specifier = "==3.1.5" },
-    { name = "option-chain-analytics", specifier = "==6.2.0" },
+    { name = "option-chain-analytics", specifier = "==6.3.0" },
     { name = "packaging", specifier = "==26.4" },
     { name = "pandas", specifier = "==3.1.2" },
     { name = "patsy", specifier = "==1.0.3" },
@@ -30,7 +30,7 @@ constraints = [
     { name = "pyparsing", specifier = "==3.3.4" },
     { name = "python-dateutil", specifier = "==4.0.0" },
     { name = "pyyaml", specifier = "==6.0.5" },
-    { name = "qis", specifier = "==6.4.0" },
+    { name = "qis", specifier = "==6.6.0" },
     { name = "scipy", specifier = "==1.18.1" },
     { name = "seaborn", specifier = "==0.13.2" },
     { name = "statsmodels", specifier = "==0.15.0" },
@@ -397,7 +397,7 @@ wheels = [
 
 [[package]]
 name = "option-chain-analytics"
-version = "6.2.0"
+version = "6.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "matplotlib" },
@@ -410,9 +410,9 @@ dependencies = [
     { name = "seaborn" },
     { name = "vanilla-option-pricers" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/86/c9/37a6c3988076ec07c899ca83b3e71f2a602c2c70dd56f4f87f2d55861952/option_chain_analytics-6.2.0.tar.gz", hash = "sha256:95e73ff414f9c34d72e3a57cbb83b8f597a8531d27a50359c911f942dd86777c", size = 240849, upload-time = "2026-12-21T08:22:15.731Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/72/6f/4bfd6a56a86c6bba1a5a2ee0d3aadbf4ab508bc866bde64b1d6287aa0612/option_chain_analytics-6.3.0.tar.gz", hash = "sha256:7037a189a2c75cb39142ab1816051feeff2f93547926f3f1b95546f8296dd627", size = 265782, upload-time = "2026-12-27T04:28:20.641Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/90/b0/af865752eab37e21e49ff5912383201857381fa5015662a0d138969f76b5/option_chain_analytics-6.2.0-py3-none-any.whl", hash = "sha256:40f6d99ecfef2ef86340cc3d92205fb852dfc1dd64b5d90edcecf3011e9b52ae", size = 123867, upload-time = "2026-12-21T08:22:14.468Z" },
+    { url = "https://files.pythonhosted.org/packages/0e/0f/108698af900d96f3dad562d171a3155a317cc4ce66345a46d575a34090d5/option_chain_analytics-6.3.0-py3-none-any.whl", hash = "sha256:95b84b959c98e5fe7a1d6570e9b1d33b2a4f7b704e0b75ae923107df506fb289", size = 136915, upload-time = "2026-12-27T04:28:19.209Z" },
 ]
 
 [[package]]
@@ -571,7 +571,7 @@ wheels = [
 
 [[package]]
 name = "qis"
-version = "6.4.0"
+version = "6.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "matplotlib" },
@@ -584,9 +584,9 @@ dependencies = [
     { name = "seaborn" },
     { name = "statsmodels" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cc/d3/20f5761f10cb13624902afdb921ec1dd7a57313e431ca0b99bf0cbed0b53/qis-6.4.0.tar.gz", hash = "sha256:8664a05104e59b54b6b31cd3cb832cd2deef4ac69d001bfffcbef280ce5e05cf", size = 1745100, upload-time = "2026-12-16T17:41:49.755Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f2/dd/6a3133da432c30630d4ea934cbe7527d922c549ea832d3ea7e304156acc3/qis-6.6.0.tar.gz", hash = "sha256:8bf23a6fceade8d547fae042d16687d78a810da6de1b2d5097e38681671412ad", size = 1759275, upload-time = "2026-12-28T09:45:12.815Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/48/4c/851d2e14e6ffaec188635593f7bafcf552249b788a8daf17d2565166eb83/qis-6.4.0-py3-none-any.whl", hash = "sha256:fc5dd24204e6113e8ab1c583b8d79d0232442bec4c3183ccb33ecac8b1d7c780", size = 2111949, upload-time = "2026-12-16T17:41:48.044Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/32/08827e5f647c3b7c022f940e0820079763493de3f79fdcdadeb9344b9e17/qis-6.6.0-py3-none-any.whl", hash = "sha256:318b733c62736db036e6626b1243f6f9ef353838f6fff1a162b961d2408e6f0b", size = 2129288, upload-time = "2026-12-28T09:45:10.759Z" },
 ]
 
 [[package]]
@@ -834,10 +834,10 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "numba", specifier = ">=0.64" },
     { name = "numpy", specifier = ">=2" },
-    { name = "option-chain-analytics", specifier = ">=6.2.0" },
+    { name = "option-chain-analytics", specifier = ">=6.3.0" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "pyyaml", specifier = ">=6" },
-    { name = "qis", specifier = ">=6.4.0" },
+    { name = "qis", specifier = ">=6.6.0" },
     { name = "scipy", specifier = ">=1.12" },
     { name = "seaborn", specifier = ">=0.13" },
     { name = "sphinx", marker = "extra == 'docs'", specifier = ">=8,<10" },
