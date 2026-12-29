@@ -2,6 +2,10 @@
 
 ## Unreleased · 0.4.0.dev1+private
 
+[Lesson 8](examples/convexity_risk_premium.py) prices a four-leg volatility
+butterfly at flat IV and with richer wings. It reconciles the combined
+hedge and compares the three weekly strategies on the same simulated path.
+
 [Lesson 7](examples/skew_risk_premium.py) compares a quoted risk reversal
 and its log-strike slope with the coin return on a hedged call and put.
 It shows both trade directions on three synthetic smiles and checks two

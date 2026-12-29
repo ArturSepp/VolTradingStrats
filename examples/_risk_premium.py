@@ -20,11 +20,12 @@ def market() -> OptionsDataDFs:
     return data
 
 
-def controlled_smile(data: OptionsDataDFs, tilt: float) -> OptionsDataDFs:
+def controlled_smile(data: OptionsDataDFs, tilt: float, *, curvature: float = 0.0) -> OptionsDataDFs:
     """Reprice a copy on the original five strikes with a fixed IV per contract.
 
     A tilt of 0.02 adds two volatility points at the upper wing and
-    subtracts two at the lower wing. The centre is fixed at issue.
+    subtracts two at the lower wing. Curvature of 0.02 adds two points
+    to both outer wings. The centre is fixed at issue.
     """
     q = data.chain_ts.copy()
     issue = q.expiry - pd.Timedelta(weeks=1)
@@ -32,7 +33,7 @@ def controlled_smile(data: OptionsDataDFs, tilt: float) -> OptionsDataDFs:
         raise ValueError("Quotes must fall within their listing week")
     centre = data.spot_data.index_price.reindex(issue).to_numpy()
     x = (q.strike.to_numpy() / centre - 1) / 0.05
-    sigma = IV + tilt * x
+    sigma = IV + tilt * x + curvature * x**2
     if not (np.isfinite(sigma) & (sigma > 0)).all():
         raise ValueError("Expected finite positive pricing IV")
     hours = (q.expiry - q.exchange_time) / pd.Timedelta(hours=1)

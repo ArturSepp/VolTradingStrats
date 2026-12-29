@@ -146,6 +146,43 @@ against the new target. The last trade closes the hedge. Reversing the
 pair negates the gross payoff at equal size. Fees still apply and each
 account sizes the next pair from its own NAV.
 
+Smile curvature and the volatility butterfly
+---------------------------------------------
+
+Lesson eight uses the same weekly clock and the same five strikes.
+The lower put and upper call target 0.25 absolute delta in the interval
+[0.20, 0.30]. Sell both ATM options at the common strike :math:`K_0`.
+Let :math:`A` be the average of those two entry IVs. The butterfly quote
+and the imposed annual pricing IV are
+
+.. math::
+
+   BF = \tfrac12(\sigma_P + \sigma_C) - A, \qquad
+   \sigma(K) = 0.55 + c\left(\frac{K/K_0-1}{0.05}\right)^2.
+
+With :math:`c=0.02`, both outer wings gain two volatility points and the
+ATM IV is unchanged. The selected strikes stay at 95% and 105% of the
+central strike. The risk reversal remains zero. The initial debit in coin
+equals the two wing marks less the two ATM marks. A negative debit is a credit.
+
+Each contract represents one underlying unit. At Friday 08:00 UTC the
+index :math:`S_T` gives the signed coin payoff per package
+
+.. math::
+
+   \frac{\max(K_P-S_T,0)+\max(S_T-K_C,0)-|S_T-K_0|}{S_T}.
+
+Subtract the signed debit once and multiply by the opening coin NAV for
+the option contribution. The wings cap the loss in index points. Conversion
+to coin still depends on the settlement index. The engine hedges the sum
+of the signed exposures. At a shared settlement and entry, charge turnover
+on the change from the carried hedge to the new target. Close the final
+hedge once. Multiply each roll's relative turnover by opening NAV before
+adding traded hedge units across weeks.
+
+Build this four-leg package with ``vts.multi_leg``. The ``vts.butterflies``
+preset uses three strikes and a single option right.
+
 Implementation in vol_trading_strats
 ------------------------------------
 

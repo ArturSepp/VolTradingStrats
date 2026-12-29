@@ -15,6 +15,7 @@ Run these commands in the source root with a dedicated Python 3.12 environment. 
    $ python examples/inverse_straddles.py
    $ python examples/volatility_risk_premium.py
    $ python examples/skew_risk_premium.py
+   $ python examples/convexity_risk_premium.py
 
 From quotes to instructions
 ----------------------------
@@ -98,3 +99,22 @@ At a 3.5 bp perpetual fee the compound coin return over 59 weeks was −23.40%
 with richer calls, −15.20% on the flat smile and −6.18% with richer puts.
 The reverse trade paid fees as well. See :doc:`theory` for the cash flows
 and :doc:`limitations` for what this experiment can establish.
+
+Buy both wings and hedge the net position
+-----------------------------------------
+
+Run :download:`lesson 8 <../examples/convexity_risk_premium.py>` with the same
+helper. Call ``examples.convexity_risk_premium.calculate()`` for the weekly
+flows, fee-case totals and the comparison of the last three lessons.
+
+From 12 to 19 January 2024 at 08:00 UTC, the simulated trade held one put
+at 96.30585 and one call at 106.44331. It sold one put and one call at
+101.37458. All strikes are in index points. When both wing IVs rose from
+55% to 57%, the wing deltas moved from −0.2343 and +0.2778 to −0.2414 and
++0.2857. ATM IV stayed at 55%. The signed premium moved from −0.0373161
+to −0.0355241 coin. The trade received less credit for the same payoff.
+
+At a 3.5 bp perpetual fee, the flat case lost 14.234% in coin over 59 weeks.
+With richer wings it lost 22.615%. Repricing changes the hedge as well as
+the opening premium. See :doc:`theory` for the payoff and :doc:`limitations`
+for the limits of the comparison.

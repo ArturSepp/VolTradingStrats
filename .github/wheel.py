@@ -1,4 +1,4 @@
-"""Inspect source before building. Run all seven examples outside the source checkout."""
+"""Inspect source before building. Run all eight examples outside the source checkout."""
 import hashlib
 import os
 from pathlib import Path
@@ -64,11 +64,11 @@ if "_risk_premium" in sys.modules:
 """
 for name in (
     "first_success", "multi_leg", "replay_portfolio", "execution_sensitivity",
-    "inverse_straddles", "volatility_risk_premium", "skew_risk_premium",
+    "inverse_straddles", "volatility_risk_premium", "skew_risk_premium", "convexity_risk_premium",
 ):
     folder = out / "examples" / name
     folder.mkdir(parents=True)
-    if name in {"volatility_risk_premium", "skew_risk_premium"}:
+    if name in {"volatility_risk_premium", "skew_risk_premium", "convexity_risk_premium"}:
         shutil.copyfile(ROOT / "examples" / "_risk_premium.py", folder / "_risk_premium.py")
     script = folder / (name + ".py")
     shutil.copyfile(ROOT / "examples" / script.name, script)

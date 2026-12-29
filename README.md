@@ -12,7 +12,7 @@ Inverse replay requires contiguous rolls, one expiry per roll and stable signed 
 
 ## Replay a weekly inverse straddle
 
-From the source root, install with `python -m pip install .` in an external Python 3.12 environment. Run `python examples/inverse_straddles.py` or copy the example below. Each block runs independently from this directory. The wheel contains the library. The source includes seven tutorials and the [Lucic and Sepp (2024) inverse options study](papers/crypto_options_qf_2024/README.md). Run two model figures and a synthetic hedge offline. Historical exhibits require your own authorised inputs.
+From the source root, install with `python -m pip install .` in an external Python 3.12 environment. Run `python examples/inverse_straddles.py` or copy the example below. Each block runs independently from this directory. The wheel contains the library. The source includes eight tutorials and the [Lucic and Sepp (2024) inverse options study](papers/crypto_options_qf_2024/README.md). Run two model figures and a synthetic hedge offline. Historical exhibits require your own authorised inputs.
 
 Start at one coin on 5 January 2024 at 08:00 UTC. Select contracts on Fridays and replay them hourly through 28 February 2025 at 08:00 UTC. The first week seeds the account. Annualised realised volatility is 54.8790% over all 10,080 hourly log returns, against 55% implied.
 
@@ -105,6 +105,20 @@ From 3 to 10 May 2024, entry IV was 55.000% and realised volatility was 54.409%,
 [Lesson 7](examples/skew_risk_premium.py) buys a call and sells a put, targeting 0.25 absolute delta on each wing. On 12 January 2024 at 08:00 UTC, raising the annual call IV to 57% and lowering the put IV to 53% gave a +4 volatility point risk reversal. The one-week pair cost 0.0035121 coin, up from 0.0017346 coin at flat 55% IV.
 
 With hourly hedges and a 3.5 bp perpetual fee, the long trade lost 23.40% in coin across 59 simulated weeks with richer calls. It lost 15.20% on the same path with flat IV. Run `python examples/skew_risk_premium.py` to reverse the trade or compare richer puts. The separate chain example shows how the minimum tenor affects the quoted maturity.
+
+## What does it cost to buy both wings?
+
+[Lesson 8](examples/convexity_risk_premium.py) buys a 25-delta put and call and sells the ATM put and call at a common strike. On 12 January 2024 at 08:00 UTC, the four options together paid an opening credit of 0.0373161 coin at flat 55% IV. Raising both wing IVs to 57% reduced the credit to 0.0355241 coin. The butterfly quote rose by two volatility points while the risk reversal stayed at zero.
+
+Run `python examples/convexity_risk_premium.py` to see the four fee cases. The short straddle, risk reversal and volatility butterfly use the same 59 simulated weeks and one initial coin in the comparison below. Positions are signed contracts per opening coin. All three use flat 55% IV, hourly hedges and a 3.5 bp perpetual fee.
+
+| Strategy | Put wing | ATM put | ATM call | Call wing | Net coin return |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Short straddle | 0 | −1 | −1 | 0 | −19.493% |
+| Risk reversal | −1 | 0 | 0 | +1 | −15.202% |
+| Volatility butterfly | +1 | −1 | −1 | +1 | −14.234% |
+
+Each account sizes its next trade from its own NAV. Risk exposures differ, so these returns cannot rank the strategies on equal risk.
 
 ## Strategy guide
 

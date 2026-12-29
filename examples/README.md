@@ -24,6 +24,10 @@ Run each file from the source root after installing the library. All use determi
    Keep [_risk_premium.py](_risk_premium.py) beside the script and run
    `python -B examples/skew_risk_premium.py`. Compare a long call and short put
    with the reverse trade under flat IV, richer calls and richer puts.
+8. [Buy the wings and sell the ATM pair](convexity_risk_premium.py).
+   Keep [_risk_premium.py](_risk_premium.py) beside the script and run
+   `python -B examples/convexity_risk_premium.py`. Compare the first credit
+   and hedged coin returns at flat IV and with both wings two points richer.
 
 Run the fifth example with `python -B examples/inverse_straddles.py`. The output
 shows each ending NAV and the seven signed flows at 3.5 bp. Annualised realised
@@ -44,5 +48,13 @@ Friday's expiry. The call IV minus put IV is the risk reversal in annual
 decimals. Multiply by 100 for volatility points or divide by the log strike
 ratio for the slope. A positive premium is coin paid per pair. Reversing
 the legs changes the signed premium and leaves the quoted spread unchanged.
+
+Lesson 8 returns weekly positions and flows, fee-case totals and a comparison
+of lessons 6–8 from `calculate()`. Each Friday at 08:00 UTC the four legs share
+the next Friday's expiry. The butterfly quote is the average wing IV less
+ATM IV. Multiply this annual decimal difference by 100 for volatility points.
+The signed premium is coin paid per four-leg package. A credit is negative.
+The account trades the change in the combined hedge. Equal contract counts
+leave different exposures to volatility across strikes.
 
 Recreate all three illustrations with `python -m tools.figures` from the source root. The charts appear under `docs/_static/`.
