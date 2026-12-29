@@ -12,7 +12,7 @@ Inverse replay requires contiguous rolls, one expiry per roll and stable signed 
 
 ## Replay a weekly inverse straddle
 
-From the source root, install with `python -m pip install .` in an external Python 3.12 environment. Run `python examples/inverse_straddles.py` or copy the example below. Each block runs independently from this directory. The wheel contains the library. The source includes five tutorials and the [Lucic and Sepp (2024) inverse options study](papers/crypto_options_qf_2024/README.md). Run two model figures and a synthetic hedge offline. Historical exhibits require your own authorised inputs.
+From the source root, install with `python -m pip install .` in an external Python 3.12 environment. Run `python examples/inverse_straddles.py` or copy the example below. Each block runs independently from this directory. The wheel contains the library. The source includes six tutorials and the [Lucic and Sepp (2024) inverse options study](papers/crypto_options_qf_2024/README.md). Run two model figures and a synthetic hedge offline. Historical exhibits require your own authorised inputs.
 
 Start at one coin on 5 January 2024 at 08:00 UTC. Select contracts on Fridays and replay them hourly through 28 February 2025 at 08:00 UTC. The first week seeds the account. Annualised realised volatility is 54.8790% over all 10,080 hourly log returns, against 55% implied.
 
@@ -93,6 +93,12 @@ Ending NAV in coin | initial NAV 1
 At 3.5 bp, the seven signed flows reduce net asset value (NAV) by 0.194929020 coin. Hedge fees account for 0.168796027 coin of that debit. Execution rounds to zero in aggregate even though individual trades cross from mark to last. The zero-explicit-fee case retains execution and funding. Compare the three paid paths to isolate the hedge rate. Each account resizes at its own NAV.
 
 The [fee schedule](https://support.deribit.com/hc/en-us/articles/25944746248989-Fees) was reviewed on 26 December 2026. The midpoint cap base and the 5 bp study rate are modelling assumptions. These scenarios simulate neither order routing nor attainable fills.
+
+## Why did a positive volatility spread lose money?
+
+[Lesson 6](examples/volatility_risk_premium.py) follows each Friday straddle to the next Friday at 08:00 UTC. In 26 of 59 simulated weeks, annualised at-the-money implied volatility (IV) exceeded subsequent realised volatility. At a 3.5 bp perpetual fee, 17 of those 26 trades lost coin.
+
+From 3 to 10 May 2024, entry IV was 55.000% and realised volatility was 54.409%, a spread of +0.591 volatility points. The options earned 0.050936 coin while the hourly hedge lost 0.052766 coin. After execution, fees and funding the account lost 0.7074% of opening coin NAV. Run `python examples/volatility_risk_premium.py` to reconcile the seven flows. The spread uses information available only at expiry. One path cannot estimate an expected premium.
 
 ## Strategy guide
 

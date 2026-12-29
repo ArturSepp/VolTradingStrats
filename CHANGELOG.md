@@ -2,6 +2,10 @@
 
 ## Unreleased · 0.4.0.dev1+private
 
+[Lesson 6](examples/volatility_risk_premium.py) compares weekly ATM implied
+and realised volatility with the signed coin flows of a hedged short straddle.
+It uses the same synthetic market and fee cases as lesson 5.
+
 The minimum versions are now OptionChainAnalytics 6.3.0 and QIS 6.6.0.
 OptionChainAnalytics adds a rolling ATM volatility and skew query. QIS now
 centres exponentially weighted variance on the current weighted mean. This

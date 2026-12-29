@@ -51,6 +51,61 @@ Worked example
 
 For a separate entry example, take one short underlying unit, a zero premium rate, a 0.0003 underlying rate and a 12.5% cap. A premium of 0.001 coin gives an entry fee of −0.000125 coin. With a 0.00015 delivery rate and 0.01 coin of intrinsic at expiry, delivery costs another 0.00015 coin.
 
+Weekly volatility and a hedged return
+-------------------------------------
+
+Lesson six uses the same simulated path as lesson five. At 08:00 UTC each
+Friday, sell one put and one call per opening coin at a common ATM strike.
+Each contract represents one underlying unit. Quote the inverse premium in
+coin per unit and settle intrinsic value at the next Friday's index.
+The fixture supplies the annual pricing volatility on each ticket.
+
+Let :math:`A` be the mean of the two entry IVs. The 169 hourly index levels
+from entry through settlement give 168 returns :math:`r_i=\ln(S_i/S_{i-1})`.
+At expiry compute the annualised sample volatility and spread
+
+.. math::
+
+   R = \sqrt{\frac{8760}{167}\sum_{i=1}^{168}(r_i-\bar r)^2},
+   \qquad D = A - R.
+
+Both volatilities are annual decimals. Multiplying :math:`D` by 100 gives
+volatility points. The first seed week enters lesson five's full-path
+statistic but contributes no trade here. Settlement closes one interval
+and supplies the starting level of the next. Use the separate roll records
+to avoid counting the shared hour twice.
+
+From 3 to 10 May 2024 the strike was 54.369782 index points. Annual IV of
+55.000% exceeded realised volatility of 54.409% by 0.591 volatility points.
+The 3.5 bp perpetual fee case produced these signed changes in coin.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Flow
+     - Coin
+   * - Options through settlement
+     - +0.050935980
+   * - Entry fill versus mark
+     - 0.000000000
+   * - Option fees
+     - −0.000705104
+   * - Perpetual P&L
+     - −0.052766268
+   * - Hedge execution
+     - +0.000039984
+   * - Hedge fees
+     - −0.003433564
+   * - Funding
+     - −0.000721434
+
+Opening NAV of 0.940138800 coin fell to 0.933488394 coin, a simple return
+of −0.7074%. Each hourly price move earns or loses money on the previous
+hedge. The position varies with the path, so a sample standard deviation
+alone cannot determine the trading result. Trading at the last price instead
+of the mark helped slightly here. Turnover fees and funding reduced NAV.
+Positive funding debits a long end target. The expiring target is flat.
+
 Implementation in vol_trading_strats
 ------------------------------------
 

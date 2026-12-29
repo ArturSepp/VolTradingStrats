@@ -4,6 +4,8 @@ include LICENSE NOTICE README.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md 
 include tools/inventory.json tools/verify_distribution.py tools/figures.py
 include docs/*.rst docs/conf.py docs/_static/guide.css docs/_static/fills.png docs/_static/size.png docs/_static/inverse_straddles.png
 include examples/README.md examples/first_success.py examples/multi_leg.py examples/replay_portfolio.py examples/execution_sensitivity.py examples/inverse_straddles.py
+include examples/_risk_premium.py examples/volatility_risk_premium.py
+include tests/test_volatility_risk_premium.py
 include tests/*.py tests/backtest/equity_settlement_test.py tests/fixtures/trades.csv tests/fixtures/nav.csv tests/fixtures/monthly.csv
 include papers/__init__.py
 include papers/crypto_options_qf_2024/__init__.py papers/crypto_options_qf_2024/README.md

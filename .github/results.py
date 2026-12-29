@@ -5,7 +5,7 @@ import sys
 from xml.etree import ElementTree
 
 suites = {
-    "engine": (337, "3656707f26783a0c671fdb06f2b0d9002b10fa26b59df5ef06eb0d13e3f27496"),
+    "engine": (346, "7770b8fddd6cd348181dc05b86ca0c7ad6bf07d1ff33b104067a7efadfb13e20"),
     "paper": (105, "d22ad77e09920fbad0017b69bfa8ee506446e2c9dabf58542c5237f6e193e22e"),
 }
 suite = sys.argv[2] if len(sys.argv) > 2 else "engine"
@@ -26,6 +26,9 @@ if suite == "paper":
 for required in (
     "test_readme_examples",
     "test_inverse_figure",
+    "test_tutorial_helper_is_the_only_permitted_sibling",
+    "test_every_window_includes_settlement_and_uses_iv_less_realised",
+    "test_raw_coin_flows_include_carry_boundaries_and_last_liquidation",
     "test_require_single_mit_expression",
     "test_p2a_single_call_and_generic_constructor_agree_in_all_five_views",
     "test_two_rolls_exact_views_tickers_quantities_and_signed_mark_pnl",

@@ -13,6 +13,7 @@ Run these commands in the source root with a dedicated Python 3.12 environment. 
    $ python examples/replay_portfolio.py
    $ python examples/execution_sensitivity.py
    $ python examples/inverse_straddles.py
+   $ python examples/volatility_risk_premium.py
 
 From quotes to instructions
 ----------------------------
@@ -60,3 +61,18 @@ The final net asset value (NAV) is in dollars. The independent schedule in ``exa
    On these three synthetic index calls, increasing the constant trade level from USD 10,000 to USD 20,000 doubles dollar profit and loss. Both accounts start at USD 100,000 with no hedge. Regenerate with ``python -m tools.figures`` using ``examples/replay_portfolio.py``.
 
 For a different clock, run the fifth tutorial. It selects weekly inverse straddles on Fridays at 08:00 UTC and replays the same orders on hourly observations of options and a perpetual. See :doc:`schema` for the inputs to each account.
+
+Compare a weekly spread with a trading return
+---------------------------------------------
+
+Run lesson 6 with both :download:`the script <../examples/volatility_risk_premium.py>`
+and :download:`its helper <../examples/_risk_premium.py>` in the same directory.
+From the source root, import ``calculate`` from ``examples.volatility_risk_premium``
+to obtain the roll table and counts by fee case.
+
+The first listing seeds selection. For each of the 59 trades, compare the entry
+IV with realised volatility over the following 168 hours. A positive spread
+means IV exceeded subsequent volatility. Of 26 such trades, 5 lost coin with
+zero explicit fees. The paid cases had 10, 17 and 20 losses as the perpetual
+fee rose from 1.5 to 3.5 to 5 bp. Only those three cases hold option fees
+fixed. See :doc:`theory` for the effect of the hedge.

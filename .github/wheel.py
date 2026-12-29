@@ -1,4 +1,4 @@
-"""Inspect source before building. Run all five examples outside the source checkout."""
+"""Inspect source before building. Run all six examples outside the source checkout."""
 import hashlib
 import os
 from pathlib import Path
@@ -54,11 +54,24 @@ import vol_trading_strats
 origin = Path(vol_trading_strats.__file__).resolve()
 if not origin.is_relative_to(Path(sys.prefix).resolve()) or "site-packages" not in origin.parts:
     raise SystemExit(f"Expected installed vol_trading_strats, found {origin}")
-runpy.run_path(sys.argv[1],run_name='__main__')
+script = Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(script.parent))
+runpy.run_path(str(script), run_name="__main__")
+if "_risk_premium" in sys.modules:
+    helper = Path(sys.modules["_risk_premium"].__file__).resolve()
+    if helper != script.with_name("_risk_premium.py"):
+        raise SystemExit(f"Unexpected tutorial helper {helper}")
 """
-for name in ("first_success", "multi_leg", "replay_portfolio", "execution_sensitivity", "inverse_straddles"):
-    script = out / (name + ".py")
+for name in (
+    "first_success", "multi_leg", "replay_portfolio", "execution_sensitivity",
+    "inverse_straddles", "volatility_risk_premium",
+):
+    folder = out / "examples" / name
+    folder.mkdir(parents=True)
+    if name == "volatility_risk_premium":
+        shutil.copyfile(ROOT / "examples" / "_risk_premium.py", folder / "_risk_premium.py")
+    script = folder / (name + ".py")
     shutil.copyfile(ROOT / "examples" / script.name, script)
-    result = subprocess.check_output([py, "-I", "-B", "-c", probe, script], cwd=out, env=env)
+    result = subprocess.check_output([py, "-I", "-B", "-c", probe, script], cwd=folder, env=env)
     (out / (name + ".txt")).write_bytes(result)
     print(name, hashlib.sha256(result).hexdigest())
