@@ -171,8 +171,6 @@ import sys
 for name in ('pybloqs', 'pypdf', 'sqlalchemy', 'pyarrow'):
     sys.modules[name] = None
 from vol_trading_strats import backtest_account_portfolio, backtest_inverse
-from papers.inverse_options_qf_2023.replication import run
-assert callable(run.offline)
 assert callable(backtest_inverse) and callable(backtest_account_portfolio)
 """
     subprocess.run([sys.executable, "-B", "-c", code],
@@ -213,26 +211,3 @@ def test_midnight_cutoff(data):
         exact_hourly_end=True,
     )
     assert len(r.pnl_coin) == 25 and r.pnl_coin.index[-1] == stop
-
-
-def test_daily_crypto_metrics():
-    from papers.inverse_options_qf_2023.replication.tables import metrics
-
-    t = pd.date_range("2022-01-01", periods=450, freq="D", tz="UTC")
-    n = np.arange(len(t))
-    x = pd.DataFrame(
-        {
-            "a": np.exp(0.001 * n + 0.03 * np.sin(n)),
-            "b": np.exp(0.002 * n + 0.02 * np.sin(0.3 * n)),
-        },
-        index=t,
-    )
-    fields = metrics(x)
-    v = np.std(np.diff(np.log(x.a)), ddof=1) * np.sqrt(365)
-    g = (x.a.iloc[-1] / x.a.iloc[0]) ** (365.25 / 449) - 1
-    assert fields.loc["a", "vol"] == pytest.approx(100 * v)
-    assert fields.loc["a", "sharpe"] == pytest.approx(g / v)
-    w = x.loc[t.day_of_week == 2].pct_change().dropna()
-    slope, intercept = np.polyfit(w.a, w.b, 1)
-    assert fields.loc["b", "alpha"] == pytest.approx(5200 * intercept)
-    assert fields.loc["b", "beta"] == pytest.approx(slope)

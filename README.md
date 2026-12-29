@@ -12,7 +12,7 @@ Inverse replay requires contiguous rolls, one expiry per roll and stable signed 
 
 ## Replay a weekly inverse straddle
 
-From the source root, install with `python -m pip install .` in an external Python 3.12 environment. Run `python examples/inverse_straddles.py` or copy the example below. Each block runs independently from this directory. The wheel contains the library. The five tutorials and synthetic study ship with the source.
+From the source root, install with `python -m pip install .` in an external Python 3.12 environment. Run `python examples/inverse_straddles.py` or copy the example below. Each block runs independently from this directory. The wheel contains the library. The source includes five tutorials and the [Lucic and Sepp (2024) inverse options study](papers/crypto_options_qf_2024/README.md). Run two model figures and a synthetic hedge offline. Historical exhibits require your own authorised inputs.
 
 Start at one coin on 5 January 2024 at 08:00 UTC. Select contracts on Fridays and replay them hourly through 28 February 2025 at 08:00 UTC. The first week seeds the account. Annualised realised volatility is 54.8790% over all 10,080 hourly log returns, against 55% implied.
 
@@ -170,7 +170,7 @@ print(len(calls.opportunities), len(calls.portfolio_options), len(calls.model_po
 
 ## Further reading
 
-[Examples](examples/README.md) · [API](docs/api.rst) · [Input schema](docs/schema.rst) · [Accounting](docs/theory.rst) · [Synthetic paper example](docs/qf.rst) · [Limitations](docs/limitations.rst)
+[Examples](examples/README.md) · [API](docs/api.rst) · [Input schema](docs/schema.rst) · [Accounting](docs/theory.rst) · [Inverse options replication](docs/qf.rst) · [Limitations](docs/limitations.rst)
 
 The synthetic examples illustrate conventions. They provide no empirical investment evidence.
 

@@ -13,7 +13,6 @@ import pytest
 import vol_trading_strats as ss
 from examples import execution_sensitivity as costs
 from examples import first_success, inverse_straddles, multi_leg, replay_portfolio
-from papers.inverse_options_qf_2023.replication import run
 from vol_trading_strats.synthetic import call_panel, inverse_panel
 
 
@@ -213,7 +212,7 @@ def test_fill_experiment_keeps_first_size_fee_basis_and_hedge_fixed(inverse_resu
     assert table["hedge fee"].round(2).eq(0.10).all()
 
 
-def test_inverse_sizing_settlement_funding_and_qf_identity(inverse_results):
+def test_inverse_sizing_settlement_funding(inverse_results):
     data, orders, fills, accounts = inverse_results
     market = data.spot_data
     for name, book in accounts.items():
@@ -243,10 +242,6 @@ def test_inverse_sizing_settlement_funding_and_qf_identity(inverse_results):
         accounts["coin / prior"].hourly.nav.iloc[-1, 0]
         != accounts["coin / target"].hourly.nav.iloc[-1, 0]
     )
-    book, stats = run.offline()
-    pd.testing.assert_frame_equal(book.hourly, fills[ss.Price.MARK].hourly, check_exact=True)
-    pd.testing.assert_frame_equal(book.rolls, fills[ss.Price.MARK].rolls, check_exact=True)
-    assert stats.shape == (2, 9) and np.isfinite(stats.to_numpy()).all()
 
 
 def test_seeded_straddles_reuse_orders_and_reconcile_fees(

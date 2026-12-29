@@ -3,8 +3,6 @@
 
 # Keep the exact reviewed P5 bytes on every platform.
 LICENSE -text whitespace=cr-at-eol
-papers/inverse_options_qf_2023/replication/specs.py -text whitespace=cr-at-eol
-papers/inverse_options_qf_2023/replication/tables.py -text whitespace=cr-at-eol
 src/vol_trading_strats/backtest/account_report_data.py -text whitespace=cr-at-eol
 src/vol_trading_strats/backtest/backtest_account_portfolio.py -text whitespace=cr-at-eol
 src/vol_trading_strats/backtest/execution.py -text whitespace=cr-at-eol

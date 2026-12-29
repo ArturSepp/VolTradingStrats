@@ -4,16 +4,25 @@ import json
 import sys
 from xml.etree import ElementTree
 
+suites = {
+    "engine": (337, "3656707f26783a0c671fdb06f2b0d9002b10fa26b59df5ef06eb0d13e3f27496"),
+    "paper": (105, "d22ad77e09920fbad0017b69bfa8ee506446e2c9dabf58542c5237f6e193e22e"),
+}
+suite = sys.argv[2] if len(sys.argv) > 2 else "engine"
+count, expected_digest = suites[suite]
 cases = list(ElementTree.parse(sys.argv[1]).iter("testcase"))
-if len(cases) != 351 or any(t.tag in {"error", "failure", "skipped"} for c in cases for t in c):
+if len(cases) != count or any(t.tag in {"error", "failure", "skipped"} for c in cases for t in c):
     raise SystemExit("Incomplete offline suite")
 identities = sorted((case.get("classname", ""), case.get("name", "")) for case in cases)
 if len(set(identities)) != len(identities):
     raise SystemExit("Duplicate offline test")
 # Rebaseline the reviewed collection after an intentional test change.
 collection = json.dumps(identities, separators=(",", ":")).encode()
-if hashlib.sha256(collection).hexdigest() != "583a9e9af48de511d308fff4f1bda2ba1e6095c9b4574b2a8fb6c3a505f4995c":
+if hashlib.sha256(collection).hexdigest() != expected_digest:
     raise SystemExit("Offline test inventory changed")
+print(f"Verified {count} {suite} test identities")
+if suite == "paper":
+    sys.exit(0)
 for required in (
     "test_readme_examples",
     "test_inverse_figure",

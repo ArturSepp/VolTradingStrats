@@ -1,15 +1,42 @@
-Synthetic inverse option study
+Cryptocurrency inverse options
 ==============================
 
 Author `Artur Sepp <https://github.com/ArturSepp>`_ · :download:`Repository guide <../README.md>` · :download:`CITATION.cff <../CITATION.cff>`
 
-This exercise demonstrates the accounting and reporting conventions associated with `Lucic and Sepp (2024) <https://doi.org/10.1080/14697688.2024.2364804>`_ in Quantitative Finance. The strategy uses predetermined at-the-money pairs.
+The source checkout includes code for Vladimir Lucic and Artur Sepp,
+`Valuation and hedging of cryptocurrency inverse options <https://doi.org/10.1080/14697688.2024.2364804>`_
+(2024). The exhibit numbers follow the December 2026 SSRN revision.
+Read the :download:`verification summary <../papers/crypto_options_qf_2024/README.md>`
+and the :download:`input guide <../papers/crypto_options_qf_2024/replication/EXHIBITS.md>`
+before interpreting historical results.
+
+Offline study
+-------------
+
+From the checkout root, use a Python 3.12 environment with the installed engine
+and test dependencies. Choose new output paths for every run.
 
 .. code-block:: console
 
-   $ python -m papers.inverse_options_qf_2023.replication.run --fixture --output synthetic-output
-   $ python -m papers.inverse_options_qf_2023.replication.run --reference --output synthetic-output
+   $ python -m papers.crypto_options_qf_2024.replication.run --fixture --output synthetic-output/fixture
+   $ python -m papers.crypto_options_qf_2024.replication.run --reference --output synthetic-output/reference
+   $ python -m papers.crypto_options_qf_2024.replication.run --exhibit figure-1 --output synthetic-output/deltas
+   $ python -m papers.crypto_options_qf_2024.replication.run --exhibit figure-2 --output synthetic-output/pnl
 
-The first command creates the model, fills, 10,081 hourly observations and 60 rolls. QuantInvestStrats (QIS) reports two rows of statistics. The zero-rate Sharpe here divides annualised compound growth by daily log volatility scaled by the square root of 365.
+The fixture replays 60 rolls over 10,081 hourly observations. The zero-rate
+Sharpe divides annualised compound growth by daily log volatility scaled
+by the square root of 365. The comparison checks 18 rounded cells against
+the same generated sample at full precision. The last two commands compute
+fixed-strike deltas and one-day hedging profit and loss.
 
-The second command checks 18 rounded values against the same generated sample at full precision. Its two CSVs share a single synthetic origin. No historical comparison, licensed market observations, article tables or independent empirical replication are included.
+Historical exhibits
+-------------------
+
+Supply a local copy of ``market.json`` with ``--inputs``. Tables 1 through 5
+use ten saved hourly net asset value series. Figures 3 through 9 need
+prepared panels. For these figures, ``--historical`` requests the original
+reporting conventions. The default retains the synchronised calculations.
+The original hedge histories for Figure 3 and the strategy accounts for
+Figures 4 and 5 remain incomplete. Figures 6 through 9 and the tables
+were checked against saved inputs. Trade-level reconstruction remains open.
+The separate weekly out-of-sample study extends the article.

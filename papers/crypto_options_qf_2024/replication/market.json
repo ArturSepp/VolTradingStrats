@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "conventions": {
+    "clock": "UTC hourly ending",
+    "premium": "coin per underlying unit",
+    "multiplier": 1,
+    "index_and_perpetual": "USD per coin",
+    "quote_iv": "annual decimal",
+    "trade_iv": "annual percent",
+    "delta": "signed forward",
+    "funding": "decimal per ending hour, positive paid by long"
+  },
+  "panel_conventions": {
+    "funding_rate": "decimal per 8 hours, quoted hourly",
+    "call_delta": "raw long call delta at 08:00 UTC",
+    "index_price": "USD per BTC or ETH",
+    "nav_coin": "BTC",
+    "nav_usd": "USD",
+    "regime_nav": "coin",
+    "observation": "UTC"
+  },
+  "roots": {
+    "raw": "hourly",
+    "marks": "aligned",
+    "oos": "trades",
+    "archive": "exports",
+    "panels": "panels"
+  }
+}

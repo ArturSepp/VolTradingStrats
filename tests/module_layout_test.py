@@ -193,7 +193,7 @@ def test_production_modules_do_not_own_development_dispatchers() -> None:
         elif (LEGACY_DISPATCHERS | RUNNER_DEFINITIONS) & definitions:
             failures.append(f"{relative}: owns a development dispatcher")
         if _has_main_guard(path) and path not in PUBLIC_TUTORIALS:
-            cli = PAPERS / "inverse_options_qf_2023" / "replication" / "run.py"
+            cli = PAPERS / "crypto_options_qf_2024" / "replication" / "run.py"
             guards = [node for node in _tree(path).body if _is_main_guard(node)]
             if (
                 path != cli
@@ -293,9 +293,22 @@ def test_no_flat_research_imports_or_path_overrides():
 
 def test_source_roots_and_paper_direction():
     assert not list(EXAMPLES.rglob("__init__.py"))
-    assert {f.name for f in PAPERS.iterdir() if f.is_dir() and f.name != "__pycache__"} == {"inverse_options_qf_2023"}
-    study = PAPERS / "inverse_options_qf_2023" / "replication"
+    assert {f.name for f in PAPERS.iterdir() if f.is_dir() and f.name != "__pycache__"} == {"crypto_options_qf_2024"}
+    study = PAPERS / "crypto_options_qf_2024" / "replication"
     assert not (study / "reference").exists()
+    for path in TESTS.rglob("*.py"):
+        # Check imports in both Python statements and subprocess snippets.
+        assert not re.search(r"(?m)^\s*(?:from|import)\s+papers\b", path.read_text("utf8"))
+    assets = {path.relative_to(study.parent).as_posix()
+              for path in study.parent.rglob("*")
+              if path.is_file() and path.suffix not in {".py", ".pyc"}
+              and "__pycache__" not in path.parts}
+    assert assets == {
+        "README.md", "replication/README.md", "replication/EXHIBITS.md",
+        "replication/DERIBIT_HISTORY.md", "replication/market.json",
+        "replication/example/archive_check.csv", "replication/example/published.csv",
+        "replication/example/manifest.json",
+    }
     assert {f.name for f in (study/"example").glob("*.csv")} == {"published.csv", "archive_check.csv"}
     assert not any(p.suffix in {".parquet", ".feather", ".pkl", ".db"} for p in _study_files())
 

@@ -65,6 +65,24 @@
     ],
     [
       "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-m",
+      "not local_data",
+      "papers/crypto_options_qf_2024/replication/tests",
+      "--junitxml={output}/paper.xml",
+      "-o",
+      "cache_dir={output}/paper-pytest"
+    ],
+    [
+      "-B",
+      ".github/results.py",
+      "{output}/paper.xml",
+      "paper"
+    ],
+    [
+      "-B",
       ".github/contracts.py",
       "paper"
     ]
@@ -132,6 +150,7 @@
         "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951",
         "Select an external interpreter",
         "Locked Python 3.12 build",
+        "Verify the study separately with generated inputs",
         "Reconcile hourly accounts and synthetic QF reference"
       ]
     },

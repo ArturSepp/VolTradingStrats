@@ -2,6 +2,13 @@
 
 ## Unreleased · 0.4.0.dev1+private
 
+The [2024 inverse options study](papers/crypto_options_qf_2024/README.md)
+replaces the synthetic-only study. In source checkouts change
+`papers.inverse_options_qf_2023.replication.run` to
+`papers.crypto_options_qf_2024.replication.run`. Use separate empty directories
+for `--fixture` and `--reference`. Figures 1 and 2 run offline.
+Other exhibits need prepared local inputs. The engine API and wheel are unchanged.
+
 **ATM selection can change.** When `forward_price` is unavailable or invalid,
 the selector now uses the dated forward in `underlying_price` before the
 index or spot. Both forward fields take precedence over spot references.
