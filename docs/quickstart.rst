@@ -14,6 +14,7 @@ Run these commands in the source root with a dedicated Python 3.12 environment. 
    $ python examples/execution_sensitivity.py
    $ python examples/inverse_straddles.py
    $ python examples/volatility_risk_premium.py
+   $ python examples/skew_risk_premium.py
 
 From quotes to instructions
 ----------------------------
@@ -76,3 +77,24 @@ means IV exceeded subsequent volatility. Of 26 such trades, 5 lost coin with
 zero explicit fees. The paid cases had 10, 17 and 20 losses as the perpetual
 fee rose from 1.5 to 3.5 to 5 bp. Only those three cases hold option fees
 fixed. See :doc:`theory` for the effect of the hedge.
+
+Compare a risk reversal with its hedged return
+----------------------------------------------
+
+Run :download:`lesson 7 <../examples/skew_risk_premium.py>` with the same helper.
+Call ``examples.skew_risk_premium.calculate()`` to obtain the chain observations,
+the weekly accounts and the compounded results. Read the actual expiry first.
+On 5 January 2026 at 21:00 UTC, the 7 and 14 day minima selected maturities
+11 and 18 days away in the simulated OptionChainAnalytics (OCA) history.
+
+The separate trading simulation fixes the Friday 08:00 UTC clock and the index
+path. At the first entry on 12 January 2024 the call and put strikes were
+106.44331 and 96.30585 index points. With richer calls the deltas were
++0.2857 and −0.2269. Annual IVs of 57% and 53% gave +4 volatility points
+and a slope of +0.3997 in decimal IV per unit of log strike. The long pair
+cost 0.0035121 coin for one underlying unit per contract.
+
+At a 3.5 bp perpetual fee the compound coin return over 59 weeks was −23.40%
+with richer calls, −15.20% on the flat smile and −6.18% with richer puts.
+The reverse trade paid fees as well. See :doc:`theory` for the cash flows
+and :doc:`limitations` for what this experiment can establish.

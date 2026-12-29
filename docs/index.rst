@@ -14,7 +14,7 @@ Inverse replay requires contiguous rolls, one expiry per roll and stable signed 
 Replay a weekly inverse straddle
 --------------------------------
 
-Install the local source with ``python -m pip install .`` in an external Python 3.12 environment. From the source root run ``python examples/inverse_straddles.py``. The six tutorials and synthetic study accompany the source. The wheel contains the library.
+Install the local source with ``python -m pip install .`` in an external Python 3.12 environment. From the source root run ``python examples/inverse_straddles.py``. The seven tutorials and synthetic study accompany the source. The wheel contains the library.
 
 The account starts with one coin on 5 January 2024 at 08:00 UTC. The first week seeds net asset value (NAV). Observe the chain on Fridays and replay the positions hourly through 28 February 2025 at 08:00 UTC. Annualised realised volatility is 54.8790% over all 10,080 hourly log returns, against 55% implied.
 
@@ -42,6 +42,11 @@ In :doc:`lesson 6 <quickstart>`, annualised entry IV exceeded subsequent
 realised volatility in 26 of 59 simulated weeks. At a 3.5 bp perpetual fee,
 the short straddle lost coin in 17 of those weeks. Each weekly spread becomes observable at expiry.
 See :doc:`theory` for the May 2024 example and its seven signed flows.
+
+In :doc:`lesson 7 <quickstart>`, a risk reversal buys one call and sells one
+put. Raising call IV by two points and reducing put IV by two made the pair
+more expensive. Compare the entry premium and the hedged coin return on the
+same 59 simulated weeks.
 
 Strategy guide
 --------------

@@ -106,6 +106,46 @@ alone cannot determine the trading result. Trading at the last price instead
 of the mark helped slightly here. Turnover fees and funding reduced NAV.
 Positive funding debits a long end target. The expiring target is flat.
 
+Risk reversal and log-strike slope
+------------------------------------
+
+Lesson seven targets a call delta of +0.25 and a put delta of −0.25.
+Use the annual decimal IV at each selected strike on the same expiry.
+For call strike :math:`K_C` above put strike :math:`K_P`, the quote and
+slope are
+
+.. math::
+
+   RR = \sigma_C - \sigma_P, \qquad
+   b = \frac{RR}{\ln(K_C/K_P)}.
+
+A positive :math:`100 RR` means the call is richer in volatility points.
+The slope measures decimal IV per unit of log strike. The separate OCA
+history selects the earliest expiry meeting each minimum tenor. It supplies
+no prices for the trading simulation.
+
+In the weekly experiment let :math:`K_0` be the index at issue. Set
+:math:`x=(K/K_0-1)/0.05` and price both rights at :math:`0.55+s x`, with
+:math:`s` equal to zero, +0.02 or −0.02. Each hourly quote uses its dated
+forward and remaining hours divided by 8,760 for time in years. The selected
+strikes are 95% and 105% of the central strike across all three cases.
+Repricing changes both the initial mark and the hedge through time.
+
+The long pair buys a call and sells a put per opening coin. Its debit is
+the call mark less the put mark, in coin per pair. At the next Friday's
+08:00 UTC settlement the signed payoff per pair is
+
+.. math::
+
+   \frac{\max(S_T-K_C,0)-\max(K_P-S_T,0)}{S_T}.
+
+Subtract the debit once to get the option contribution. Add the hourly
+perpetual result, execution, funding and fees to obtain the net change
+in coin. The hedge trade at a shared boundary nets the outgoing hedge
+against the new target. The last trade closes the hedge. Reversing the
+pair negates the gross payoff at equal size. Fees still apply and each
+account sizes the next pair from its own NAV.
+
 Implementation in vol_trading_strats
 ------------------------------------
 

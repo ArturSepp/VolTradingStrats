@@ -2,6 +2,11 @@
 
 ## Unreleased · 0.4.0.dev1+private
 
+[Lesson 7](examples/skew_risk_premium.py) compares a quoted risk reversal
+and its log-strike slope with the coin return on a hedged call and put.
+It shows both trade directions on three synthetic smiles and checks two
+minimum tenors on an independent OCA history.
+
 [Lesson 6](examples/volatility_risk_premium.py) compares weekly ATM implied
 and realised volatility with the signed coin flows of a hedged short straddle.
 It uses the same synthetic market and fee cases as lesson 5.

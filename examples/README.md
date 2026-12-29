@@ -20,6 +20,10 @@ Run each file from the source root after installing the library. All use determi
    subsequent realised volatility. Of those, 5 lost coin with zero explicit fees.
    With the option charges and 1.5, 3.5 and 5 bp perpetual fees, the counts
    were 10, 17 and 20. These are counts on one simulated path.
+7. [Price and hedge a risk reversal](skew_risk_premium.py).
+   Keep [_risk_premium.py](_risk_premium.py) beside the script and run
+   `python -B examples/skew_risk_premium.py`. Compare a long call and short put
+   with the reverse trade under flat IV, richer calls and richer puts.
 
 Run the fifth example with `python -B examples/inverse_straddles.py`. The output
 shows each ending NAV and the seven signed flows at 3.5 bp. Annualised realised
@@ -31,5 +35,14 @@ Each Friday 08:00 UTC observation fixes a common put and call strike. Subtract
 the annualised sample volatility of the next 168 hourly returns from entry IV. A spread of 0.01 is one volatility point. The seven flows
 are in coin and the simple return divides their sum by opening coin NAV.
 The spread is known at expiry and cannot be used to select that trade.
+
+Lesson 7 returns three tables from `calculate()`. The first gives OCA's
+nearest wings at minimum tenors of 7 and 14 days. The other two give weekly
+trades and compounded coin returns on a separate hourly market. At 08:00 UTC
+each Friday VTS targets absolute delta 0.25 within [0.20, 0.30] on the next
+Friday's expiry. The call IV minus put IV is the risk reversal in annual
+decimals. Multiply by 100 for volatility points or divide by the log strike
+ratio for the slope. A positive premium is coin paid per pair. Reversing
+the legs changes the signed premium and leaves the quoted spread unchanged.
 
 Recreate all three illustrations with `python -m tools.figures` from the source root. The charts appear under `docs/_static/`.

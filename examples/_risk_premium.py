@@ -6,7 +6,7 @@ from option_chain_analytics import OptionsDataDFs
 
 import vol_trading_strats as vts
 from vol_trading_strats.backtest.inverse import FLOWS
-from vol_trading_strats.synthetic import inverse_random_panel
+from vol_trading_strats.synthetic import inverse_quote, inverse_random_panel
 
 HOURS = 7 * 24
 WEEKS = 60
@@ -18,6 +18,63 @@ def market() -> OptionsDataDFs:
     data = inverse_random_panel(weeks=WEEKS, implied_vol=IV, seed=0)
     data.chain_ts["pricing_iv"] = IV
     return data
+
+
+def controlled_smile(data: OptionsDataDFs, tilt: float) -> OptionsDataDFs:
+    """Reprice a copy on the original five strikes with a fixed IV per contract.
+
+    A tilt of 0.02 adds two volatility points at the upper wing and
+    subtracts two at the lower wing. The centre is fixed at issue.
+    """
+    q = data.chain_ts.copy()
+    issue = q.expiry - pd.Timedelta(weeks=1)
+    if not (issue.le(q.exchange_time) & q.exchange_time.lt(q.expiry)).all():
+        raise ValueError("Quotes must fall within their listing week")
+    centre = data.spot_data.index_price.reindex(issue).to_numpy()
+    x = (q.strike.to_numpy() / centre - 1) / 0.05
+    sigma = IV + tilt * x
+    if not (np.isfinite(sigma) & (sigma > 0)).all():
+        raise ValueError("Expected finite positive pricing IV")
+    hours = (q.expiry - q.exchange_time) / pd.Timedelta(hours=1)
+    mark, delta = inverse_quote(
+        q.underlying_price.to_numpy(), q.strike.to_numpy(),
+        np.where(q.optiontype == "C", 1, -1), sigma * np.sqrt(hours.to_numpy() / 8760),
+    )
+    q["pricing_iv"] = sigma
+    q["mark_price"], q["delta"] = mark, delta
+    q["bid_price"], q["ask_price"] = 0.96 * mark, 1.02 * mark
+    check_smile(q)
+    return OptionsDataDFs(chain_ts=q, spot_data=data.spot_data.copy(), ticker="SIM")
+
+
+def check_smile(quotes: pd.DataFrame) -> None:
+    """Check all paired hourly marks in coin, including tiny expiry values."""
+    q = quotes.sort_values(["exchange_time", "optiontype", "strike"])
+    if not (
+        np.isfinite(q[["pricing_iv", "delta", "bid_price", "mark_price", "ask_price"]]).all().all()
+        and q.pricing_iv.gt(0).all() and q.bid_price.ge(0).all()
+        and q.bid_price.le(q.mark_price).all() and q.mark_price.le(q.ask_price).all()
+    ):
+        raise ValueError("Invalid IV, delta or two-sided prices")
+    calls = q.loc[q.optiontype == "C"]
+    puts = q.loc[q.optiontype == "P"]
+    keys = ["exchange_time", "expiry", "strike", "pricing_iv", "underlying_price"]
+    if (
+        len(calls) + len(puts) != len(q)
+        or not calls[keys].reset_index(drop=True).equals(puts[keys].reset_index(drop=True))
+        or not calls.groupby("exchange_time").size().eq(5).all()
+    ):
+        raise ValueError("Expected five matched calls and puts at each observation")
+    call = calls.mark_price.to_numpy().reshape(-1, 5)
+    put = puts.mark_price.to_numpy().reshape(-1, 5)
+    strike = (calls.strike / calls.underlying_price).to_numpy().reshape(-1, 5)
+    steps = np.diff(strike, axis=1)
+    if not (steps > 0).all() or not np.allclose(call - put, 1 - strike, atol=1e-12, rtol=0):
+        raise ValueError("Invalid strikes or forward-normalised put-call parity")
+    for value, sign in ((call, -1), (put, 1)):
+        slope = np.diff(value, axis=1) / steps
+        if (sign * slope < -1e-12).any() or (np.diff(slope, axis=1) < -1e-12).any():
+            raise ValueError("Option marks must be monotone and convex in strike")
 
 
 def decision_panel(data: OptionsDataDFs) -> OptionsDataDFs:
