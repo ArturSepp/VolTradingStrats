@@ -13,5 +13,7 @@ notice is retained in .github/OCA-LICENSE.txt.
 OptionChainAnalytics, QuantInvestStrats and VanillaOptionPricers are separate
 dependencies. Retain their authorship and third-party notices, including the
 numerical methods credited to Peter Jäckel in VanillaOptionPricers. No
-dependency code or market data is bundled. The paper demonstration uses
-synthetic observations. See the article credit in CITATION.cff.
+dependency code or market data is bundled. The replication code for Lucic and
+Sepp (2024) is included under MIT. The offline demonstration uses
+synthetic observations. Users supply their own authorised historical
+inputs. The article and its illustrations are excluded. See CITATION.cff.

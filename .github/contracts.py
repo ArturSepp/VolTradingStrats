@@ -77,7 +77,7 @@ def links(html):
         parsed[f].feed(f.read_text(encoding="utf8"))
     count = 0
     pairs = [(f, url) for f, info in parsed.items() for url in info.targets]
-    for f in [*ROOT.glob("*.md"), ROOT / "examples/README.md"]:
+    for f in [*ROOT.glob("*.md"), ROOT / "examples/README.md", *(ROOT / "papers").rglob("*.md")]:
         pairs += [(f, u) for u in re.findall(r"\]\(([^)]+)\)", f.read_text(encoding="utf8"))]
     for file, raw in pairs:
         u = urlsplit(raw)
@@ -98,9 +98,11 @@ def paper():
         for args, expected in [
             (["--fixture"], "Balanced 10081 hours and 60 rolls"),
             (["--reference", "--output", d], "18 cells match"),
+            (["--exhibit", "figure-1", "--output", str(Path(d) / "deltas")], "figure-1 | Model"),
+            (["--exhibit", "figure-2", "--output", str(Path(d) / "pnl")], "figure-2 | Model"),
         ]:
             out = subprocess.check_output(
-                [sys.executable, "-B", "-m", "papers.inverse_options_qf_2023.replication.run", *args],
+                [sys.executable, "-B", "-m", "papers.crypto_options_qf_2024.replication.run", *args],
                 cwd=ROOT, text=True)
             check(expected in out, out)
             print(expected)

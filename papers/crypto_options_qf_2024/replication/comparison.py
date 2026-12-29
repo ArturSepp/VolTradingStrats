@@ -25,9 +25,16 @@ EXAMPLE = Path(__file__).with_name("example")
 
 def read_bundle(folder, *, originals=None):
     """Read a trusted manifest. Reject extra files, rows, changed bytes and ambiguous units."""
-    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf8"))
+    path = folder / "manifest.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing comparison controls at {path}. Supply a complete bundle.")
+    manifest = json.loads(path.read_text(encoding="utf8"))
     specs = manifest["tables"]
-    if manifest["version"] != 1 or set(specs) != {f.name for f in folder.glob("*.csv")}:
+    actual = {f.name for f in folder.glob("*.csv")}
+    missing = sorted(set(specs) - actual)
+    if missing:
+        raise FileNotFoundError(f"Missing comparison controls in {folder}: {', '.join(missing)}")
+    if manifest["version"] != 1 or set(specs) != actual:
         raise ValueError("Unexpected reference inventory")
     frames = {}
     for name, spec in specs.items():

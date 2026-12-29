@@ -7,9 +7,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from papers.inverse_options_qf_2023.replication import run
-from papers.inverse_options_qf_2023.replication.inputs import observations
-from papers.inverse_options_qf_2023.replication.specs import QUOTED, STRADDLE
+from papers.crypto_options_qf_2024.replication import run
+from papers.crypto_options_qf_2024.replication.inputs import observations
+from papers.crypto_options_qf_2024.replication.specs import QUOTED, STRADDLE
 from vol_trading_strats.backtest.execution import Costs, Price
 from vol_trading_strats.backtest.funding import Funding, hourly_rates
 from vol_trading_strats.backtest.inverse import backtest_inverse
@@ -30,14 +30,14 @@ def test_reference_command_offline(tmp_path, monkeypatch, capsys):
         run.main()
     assert exc.value.code == 2
     error = capsys.readouterr().err
-    assert "usage:" in error and "--fixture" in error
+    assert "BTC_raw.parquet" in error and "--inputs" in error and "--fixture" in error
 
 
 def test_example_provenance_and_precision(tmp_path):
     import json
     import shutil
 
-    from papers.inverse_options_qf_2023.replication.comparison import EXAMPLE, read_bundle
+    from papers.crypto_options_qf_2024.replication.comparison import EXAMPLE, read_bundle
 
     folder = shutil.copytree(EXAMPLE, tmp_path / "example")
     file = folder / "manifest.json"
@@ -59,9 +59,25 @@ def test_example_provenance_and_precision(tmp_path):
         read_bundle(folder)
 
 
-def test_market_clock_and_funding():
-    from papers.inverse_options_qf_2023.replication import validation
+def test_market_manifest_and_funding(tmp_path):
+    import json
 
+    from papers.crypto_options_qf_2024.replication import validation
+
+    manifest = tmp_path / "market.json"
+    doc = json.loads(Path(run.__file__).with_name("market.json").read_text())
+    doc["roots"] = {"oos": "local"}
+    cache = tmp_path / "local"
+    cache.mkdir()
+    for coin in ("BTC", "ETH"):
+        for name in (f"{coin}_meta.csv", f"{coin}_raw.parquet", f"price_{coin}.parquet"):
+            (cache / name).touch()
+    manifest.write_text(json.dumps(doc))
+    assert validation.paths("oos", tmp_path, manifest)["oos"] == cache
+    doc["conventions"]["multiplier"] = 100
+    manifest.write_text(json.dumps(doc))
+    with pytest.raises(ValueError, match="conventions"):
+        validation.paths("oos", tmp_path, manifest)
     data, _ = run.fixture()
     px = data.spot_data.iloc[:2].assign(
         perp_observed=True, source="Deribit interest_1h", spot_source="perpetual index"
@@ -83,7 +99,7 @@ def test_market_clock_and_funding():
 
 
 def test_empirical_option_validation():
-    from papers.inverse_options_qf_2023.replication.validation import options
+    from papers.crypto_options_qf_2024.replication.validation import options
 
     data, orders = run.fixture()
     order = orders.iloc[:1].copy()
@@ -180,8 +196,8 @@ def test_offline_study():
     assert stats.shape == (2, 9) and np.isfinite(stats).all().all()
     assert len(book.rolls) == 60 and len(book.hourly) == 10081
     book.check()
-    from papers.inverse_options_qf_2023.replication.comparison import EXAMPLE, read_bundle
-    from papers.inverse_options_qf_2023.replication.trace import instructions
+    from papers.crypto_options_qf_2024.replication.comparison import EXAMPLE, read_bundle
+    from papers.crypto_options_qf_2024.replication.trace import instructions
     from vol_trading_strats.backtest.inverse import FLOWS
 
     saved = read_bundle(EXAMPLE)["archive_check.csv"].loc[3, "SIM"]

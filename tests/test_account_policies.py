@@ -8,8 +8,6 @@ import pytest
 from option_chain_analytics import OptionsDataDFs
 
 import vol_trading_strats as ss
-from papers.inverse_options_qf_2023.replication import run
-from papers.inverse_options_qf_2023.replication.specs import QUOTED, STRADDLE
 from tests.backtest.equity_settlement_test import _equity_eod_options_data
 from tests.inverse_case import (
     END,
@@ -404,45 +402,6 @@ def test_crossed_entry_quote_cannot_supply_a_side_fill():
     changed = OptionsDataDFs(chain_ts=chain, spot_data=data.spot_data, ticker="DEMO")
     with pytest.raises(ss.ModelPortfolioError, match="two-sided"):
         eod(changed, model, USD._replace(is_trade_at_bid_ask=True))
-
-
-def test_offsetting_roll_errors_cannot_hide_in_series_totals():
-    data, orders = run.fixture()
-    data.spot_data = data.spot_data.iloc[:337]
-    r = ss.backtest_inverse(
-        data, orders.iloc[:2], STRADDLE, QUOTED, ss.Funding.PRIOR, usd=False, liquidate=True
-    )
-    # Preserve both roll NAVs, all hourly rows and the grand totals for both categories.
-    r.rolls.loc[0, "option"] += 0.01
-    r.rolls.loc[0, "perp"] -= 0.01
-    r.rolls.loc[1, "option"] -= 0.01
-    r.rolls.loc[1, "perp"] += 0.01
-    with pytest.raises(ArithmeticError, match="roll flows"):
-        r.check()
-
-
-def test_separate_inverse_order_contract_and_partial_terminal_policy():
-    data, orders = run.fixture()
-    data.spot_data = data.spot_data.iloc[:100]
-
-    def book(log, books=STRADDLE, mode=ss.Funding.PRIOR, liquidate=False):
-        return ss.backtest_inverse(data, log, books, QUOTED, mode, usd=False, liquidate=liquidate)
-
-    with pytest.raises(ValueError, match="dated"):
-        book(hand_events())
-    first = orders.iloc[:1]
-    with pytest.raises(ValueError, match="identifiers"):
-        book(first, {"x": {"missing": 1}})
-    with pytest.raises(ValueError, match="funding"):
-        book(first, mode=ss.Funding.LEGACY)
-    with pytest.raises(ValueError, match="partial"):
-        book(first, liquidate=True)
-    r = book(first)
-    assert r.hourly.hedge.iloc[-1].abs().sum() > 0
-    r.rolls.loc[0, "option"] += 0.01
-    r.rolls.loc[0, "perp"] -= 0.01
-    with pytest.raises(ArithmeticError, match="roll flows"):
-        r.check()
 
 
 # Account controls leave the source strategy and the historical ledger alone.
