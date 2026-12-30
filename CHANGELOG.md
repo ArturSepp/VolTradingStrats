@@ -2,6 +2,8 @@
 
 ## Unreleased · 0.4.0.dev1+private
 
+The preview accepts Python 3.12 or later. CI covers Python 3.12 only.
+
 The inverse replay now exposes `vts.FLOWS` and `vts.Ledger` at the package root.
 
 [Lesson 8](examples/convexity_risk_premium.py) prices a four-leg volatility

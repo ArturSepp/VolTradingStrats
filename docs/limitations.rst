@@ -3,7 +3,7 @@ Limitations
 
 Author `Artur Sepp <https://github.com/ArturSepp>`_ · :download:`Repository guide <../README.md>` · :download:`CITATION.cff <../CITATION.cff>`
 
-This preview requires Python 3.12. Local verification covers Windows. The examples are deterministic teaching cases. Overlapping opportunities are dependent, so a grouped mean cannot be read as an investable path.
+This preview is tested on Python 3.12 and installs on 3.12 or later. Local verification covers Windows. The examples are deterministic teaching cases. Overlapping opportunities are dependent, so a grouped mean cannot be read as an investable path.
 
 The selector assumes a single underlying, a common expiry per package and usable quotes. The account uses the given clock and settlement policy. Stale marks can distort risk and a missing tradable close can prevent replay. An equity stop is evaluated on observed marks and cannot guarantee an exit price or cap losses through gaps.
 

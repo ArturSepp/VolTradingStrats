@@ -1,5 +1,5 @@
 {
-  "CHANGELOG.md": "b1cdfbb2bad72ac7d7cd8c25b1cdcc672bd7b2e1121dbdeaa24c08758742821d",
+  "CHANGELOG.md": "ac3081f3e91dde21310c9a251a5d7e2be21c2e2b55d82e4459272101a775b6ed",
   "CITATION.cff": "0da00f1e2570a0e7e4a89ec46b4333e05bcba32c52b59d4618bbe157e281e354",
   "CODE_OF_CONDUCT.md": "df589352bc058cc5e54c822d0651b36370019867443f1237170438dc47db1d5a",
   "CONTRIBUTING.md": "124bf0f0a921f4672714801eab988d76a6d174c35149e630a62e252dbeab89cd",
@@ -16,7 +16,7 @@
   "docs/api.rst": "5b346d2e3d8f818dab27ca75910fab486d8fe8a4551c2f3e6b4ea783c82de9f2",
   "docs/conf.py": "8d5906bac2353c209889b0df8b8efade274f4c8c070a30ebcbdf840f3e44c23d",
   "docs/index.rst": "77c3d7477c8a0ded95cdb49f496d1112c942b97dbfa640b98fb527c87b1cb3bc",
-  "docs/limitations.rst": "1f43ab6cd3e2c764e6cbeb5fa9d4718e30510693562461ee3b79d5604f73a958",
+  "docs/limitations.rst": "73016badefea093ab14a32b9591572a28fb0ed3f0116f266f3be3a56a14c0e19",
   "docs/qf.rst": "f926f17260513c0ab5ef8fe5277d0ff5ce74c93dc26167b67bdea3acd6606f60",
   "docs/quickstart.rst": "0c64a6eea9105bfdfb01110de2d07b0cb6d06b2bcffef22d2ba25c4ec455d71b",
   "docs/schema.rst": "9b69565bf25613ba12330feb539cc331771760384ac05a0f3d3c782ab03c40e7",
@@ -68,7 +68,7 @@
   "papers/crypto_options_qf_2024/replication/trace.py": "fc5a4b160d545474cdfc85b7dfa126bf94925401d2d46db3c36b759e40a3a04f",
   "papers/crypto_options_qf_2024/replication/trades.py": "fd4f6ee0df90e55051434f90b9dc622e868e7a6ed7b1fa407aa1a529582245db",
   "papers/crypto_options_qf_2024/replication/validation.py": "badfa27354aa76174a16abbfe9e6e9050a690b163ebf46ca4a7c862a4cadd273",
-  "pyproject.toml": "c30a2dfe0bd0f7a696d94490533b613ee26d628d192d87f4961224fccc760a63",
+  "pyproject.toml": "4d4effa5fc8b1eec55aa6cc7e9e2b22ad308e1788800fc8c875595dca205eacd",
   "src/vol_trading_strats/__init__.py": "8ed1535e06478620df0c1dc86d6b33a53cdb151d8cbbd2fd5775b06ab9d88c18",
   "src/vol_trading_strats/backtest/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "src/vol_trading_strats/backtest/account.py": "e224568f016a1a8e8cc7e16403a7d63e9a71c8bf5f1d9c706743efdbc6c2c8b6",
@@ -115,6 +115,6 @@
   "tests/test_venue_fees.py": "67952f16ff7b034065d40d97a9c838198f173c3cb676332c70573f9013d70390",
   "tests/test_volatility_risk_premium.py": "2991a8828150a0f6b3021d037514b61977885537e61ae4988e9e7b5893c932bd",
   "tools/figures.py": "49de5a59bc639521c4ff70efca81e734a2533cab1ec766ed2de2bdaa31e51a3f",
-  "tools/verify_distribution.py": "09faf855b96c2556e181b74a0856aaf24e0d17ad57c3f63ac906d804f2fb08ce",
-  "uv.lock": "17d0689ff05ebd14cd21062e0a04c2cb500b9089cb2ec6b6bb1a4da07b8562f6"
+  "tools/verify_distribution.py": "36e7386057bd85cf28fc09a7b130f2a1a1990e001282f9f751c059bb132a9967",
+  "uv.lock": "3623c7d747d985a5ec69f8f4afb8cdb0be8910067e0bde449f2b5ed211957ec2"
 }
