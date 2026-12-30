@@ -41,6 +41,15 @@ PUBLIC_TUTORIALS = {
     EXAMPLES / "replay_portfolio.py",
     EXAMPLES / "execution_sensitivity.py",
     EXAMPLES / "inverse_straddles.py",
+    EXAMPLES / "volatility_risk_premium.py",
+    EXAMPLES / "skew_risk_premium.py",
+    EXAMPLES / "convexity_risk_premium.py",
+}
+RISK_HELPER = EXAMPLES / "_risk_premium.py"
+USES_RISK_HELPER = {
+    EXAMPLES / "volatility_risk_premium.py": {"realised_vol"},
+    EXAMPLES / "skew_risk_premium.py": {"controlled_smile"},
+    EXAMPLES / "convexity_risk_premium.py": {"controlled_smile", "fee_cases"},
 }
 
 
@@ -146,9 +155,36 @@ def _dependencies(tree: ast.Module, path: Path):
 
 def _forbidden(target: str) -> bool:
     parts = target.split(".")
+    if parts[0] == RISK_HELPER.stem or parts[0] in {p.stem for p in PUBLIC_TUTORIALS}:
+        return True
     if parts[0] == "vol_trading_strats":
         parts = parts[1:]
     return bool({"papers", "my_projects", "examples", "tests", "agents", "local_path"} & set(parts))
+
+
+def _tutorial_forbidden(path: Path, target: str) -> bool:
+    if path in USES_RISK_HELPER:
+        base, _, member = target.removeprefix("examples.").partition(".")
+        allowed = {"", "decision_panel", "market", "replay"} | USES_RISK_HELPER[path]
+        if base == RISK_HELPER.stem and member in allowed:
+            return False
+    return _forbidden(target)
+
+
+def test_tutorial_helper_is_the_only_permitted_sibling():
+    tree = ast.parse("import inverse_straddles\nfrom .multi_leg import market")
+    for lesson in USES_RISK_HELPER:
+        rejected = {n for n in _dependencies(tree, lesson) if _tutorial_forbidden(lesson, n)}
+        assert rejected == {"inverse_straddles", "examples.multi_leg", "examples.multi_leg.market"}
+        assert _tutorial_forbidden(lesson, "_risk_premium.unapproved")
+    assert _tutorial_forbidden(EXAMPLES / "skew_risk_premium.py", "_risk_premium.realised_vol")
+    assert _tutorial_forbidden(EXAMPLES / "volatility_risk_premium.py", "_risk_premium.controlled_smile")
+    assert _tutorial_forbidden(EXAMPLES / "convexity_risk_premium.py", "_risk_premium.realised_vol")
+    assert _tutorial_forbidden(EXAMPLES / "skew_risk_premium.py", "_risk_premium.fee_cases")
+    for path in (PUBLIC_TUTORIALS - USES_RISK_HELPER.keys()) | {RISK_HELPER}:
+        assert _tutorial_forbidden(path, "_risk_premium")
+        assert _tutorial_forbidden(path, "examples._risk_premium.market")
+    assert _forbidden("_risk_premium")
 
 
 def test_pytest_modules_are_automated() -> None:
@@ -174,8 +210,8 @@ def test_inventory():
         n for n in manifest if n.endswith(".py") and not n.startswith("tools/") and not n.startswith("docs/")
     }
     assert len(list(CORE.rglob("*.py"))) == 22
-    assert len(PUBLIC_TUTORIALS) == 5
-    assert set(EXAMPLES.glob("*.py")) == PUBLIC_TUTORIALS
+    assert len(PUBLIC_TUTORIALS) == 8
+    assert set(EXAMPLES.glob("*.py")) == PUBLIC_TUTORIALS | {RISK_HELPER}
 
 
 def test_production_modules_do_not_own_development_dispatchers() -> None:
@@ -208,7 +244,7 @@ def test_production_modules_do_not_own_development_dispatchers() -> None:
 
 
 def test_public_tutorials_dispatch_one_local_case():
-    assert len(PUBLIC_TUTORIALS) == 5
+    assert len(PUBLIC_TUTORIALS) == 8
     for path in PUBLIC_TUTORIALS:
         assert path.parent == EXAMPLES and path.is_file()
         module = _tree(path)
@@ -217,7 +253,8 @@ def test_public_tutorials_dispatch_one_local_case():
         assert _main_calls_run_local_directly(path)
         assert "main" not in _definitions(path)
         assert not _has_test_candidate(path)
-        assert not any(_forbidden(name) for name in _dependencies(module, path))
+    for path in PUBLIC_TUTORIALS | {RISK_HELPER}:
+        assert not any(_tutorial_forbidden(path, name) for name in _dependencies(_tree(path), path))
 
 
 def test_engine_import_boundary():

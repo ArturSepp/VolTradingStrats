@@ -12,7 +12,7 @@ Inverse replay requires contiguous rolls, one expiry per roll and stable signed 
 
 ## Replay a weekly inverse straddle
 
-From the source root, install with `python -m pip install .` in an external Python 3.12 environment. Run `python examples/inverse_straddles.py` or copy the example below. Each block runs independently from this directory. The wheel contains the library. The source includes five tutorials and the [Lucic and Sepp (2024) inverse options study](papers/crypto_options_qf_2024/README.md). Run two model figures and a synthetic hedge offline. Historical exhibits require your own authorised inputs.
+In an external Python 3.12 environment, install from GitHub with `python -m pip install "git+https://github.com/ArturSepp/VolTradingStrats"` or run `python -m pip install .` from the source root. Run `python examples/inverse_straddles.py` or copy the example below. Each block runs independently from this directory. The wheel contains the library. The source includes eight tutorials and the [Lucic and Sepp (2024) inverse options study](papers/crypto_options_qf_2024/README.md). Run two model figures and a synthetic hedge offline. Historical exhibits require your own authorised inputs.
 
 Start at one coin on 5 January 2024 at 08:00 UTC. Select contracts on Fridays and replay them hourly through 28 February 2025 at 08:00 UTC. The first week seeds the account. Annualised realised volatility is 54.8790% over all 10,080 hourly log returns, against 55% implied.
 
@@ -23,7 +23,6 @@ One synthetic path, seed 0. Each paid case fills options at mark and charges 3 b
 ```python
 from option_chain_analytics import OptionsDataDFs
 import vol_trading_strats as vts
-from vol_trading_strats.backtest.inverse import FLOWS
 from vol_trading_strats.synthetic import inverse_random_panel
 
 market = inverse_random_panel(weeks=60, implied_vol=0.55, seed=0)
@@ -66,7 +65,7 @@ for label, rate in rates.items():
     books[label] = ledger.hourly.xs("Short Straddle", level=1, axis=1)
 
 print("Cumulative flows in coin | 3.5 bp")
-for flow in FLOWS:
+for flow in vts.FLOWS:
     print(f"  {flow:18s} {books['3.5 bp'][flow].sum():+z.9f}")
 print("Ending NAV in coin | initial NAV 1")
 for label, hourly in books.items():
@@ -93,6 +92,32 @@ Ending NAV in coin | initial NAV 1
 At 3.5 bp, the seven signed flows reduce net asset value (NAV) by 0.194929020 coin. Hedge fees account for 0.168796027 coin of that debit. Execution rounds to zero in aggregate even though individual trades cross from mark to last. The zero-explicit-fee case retains execution and funding. Compare the three paid paths to isolate the hedge rate. Each account resizes at its own NAV.
 
 The [fee schedule](https://support.deribit.com/hc/en-us/articles/25944746248989-Fees) was reviewed on 26 December 2026. The midpoint cap base and the 5 bp study rate are modelling assumptions. These scenarios simulate neither order routing nor attainable fills.
+
+## Why did a positive volatility spread lose money?
+
+[Lesson 6](examples/volatility_risk_premium.py) follows each Friday straddle to the next Friday at 08:00 UTC. In 26 of 59 simulated weeks, annualised at-the-money implied volatility (IV) exceeded subsequent realised volatility. At a 3.5 bp perpetual fee, 17 of those 26 trades lost coin.
+
+From 3 to 10 May 2024, entry IV was 55.000% and realised volatility was 54.409%, a spread of +0.591 volatility points. The options earned 0.050936 coin while the hourly hedge lost 0.052766 coin. After execution, fees and funding the account lost 0.7074% of opening coin NAV. Run `python examples/volatility_risk_premium.py` to reconcile the seven flows. The spread uses information available only at expiry. One path cannot estimate an expected premium.
+
+## What does a four-point risk reversal cost?
+
+[Lesson 7](examples/skew_risk_premium.py) buys a call and sells a put, targeting 0.25 absolute delta on each wing. On 12 January 2024 at 08:00 UTC, raising the annual call IV to 57% and lowering the put IV to 53% gave a +4 volatility point risk reversal. The one-week pair cost 0.0035121 coin, up from 0.0017346 coin at flat 55% IV.
+
+With hourly hedges and a 3.5 bp perpetual fee, the long trade lost 23.40% in coin across 59 simulated weeks with richer calls. It lost 15.20% on the same path with flat IV. Run `python examples/skew_risk_premium.py` to reverse the trade or compare richer puts. The separate chain example shows how the minimum tenor affects the quoted maturity.
+
+## What does it cost to buy both wings?
+
+[Lesson 8](examples/convexity_risk_premium.py) buys a 25-delta put and call and sells the ATM put and call at a common strike. On 12 January 2024 at 08:00 UTC, the four options together paid an opening credit of 0.0373161 coin at flat 55% IV. Raising both wing IVs to 57% reduced the credit to 0.0355241 coin. The butterfly quote rose by two volatility points while the risk reversal stayed at zero.
+
+Run `python examples/convexity_risk_premium.py` to see the four fee cases. The short straddle, risk reversal and volatility butterfly use the same 59 simulated weeks and one initial coin in the comparison below. Positions are signed contracts per opening coin. All three use flat 55% IV, hourly hedges and a 3.5 bp perpetual fee.
+
+| Strategy | Put wing | ATM put | ATM call | Call wing | Net coin return |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Short straddle | 0 | −1 | −1 | 0 | −19.493% |
+| Risk reversal | −1 | 0 | 0 | +1 | −15.202% |
+| Volatility butterfly | +1 | −1 | −1 | +1 | −14.234% |
+
+Each account sizes its next trade from its own NAV. Risk exposures differ, so these returns cannot rank the strategies on equal risk.
 
 ## Strategy guide
 

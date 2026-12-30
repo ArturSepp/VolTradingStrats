@@ -92,7 +92,7 @@ def check_metadata(data):
     for k, v in {
         "Name": "vol-trading-strats",
         "Version": VERSION,
-        "Requires-Python": ">=3.12,<3.13",
+        "Requires-Python": ">=3.12",
         "Author": "Artur Sepp",
         "Summary": PROJECT["description"],
     }.items():

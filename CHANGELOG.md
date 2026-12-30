@@ -2,6 +2,29 @@
 
 ## Unreleased · 0.4.0.dev1+private
 
+The preview accepts Python 3.12 or later. CI covers Python 3.12 only.
+
+The inverse replay now exposes `vts.FLOWS` and `vts.Ledger` at the package root.
+
+[Lesson 8](examples/convexity_risk_premium.py) prices a four-leg volatility
+butterfly at flat IV and with richer wings. It reconciles the combined
+hedge and compares the three weekly strategies on the same simulated path.
+
+[Lesson 7](examples/skew_risk_premium.py) compares a quoted risk reversal
+and its log-strike slope with the coin return on a hedged call and put.
+It shows both trade directions on three synthetic smiles and checks two
+minimum tenors on an independent OCA history.
+
+[Lesson 6](examples/volatility_risk_premium.py) compares weekly ATM implied
+and realised volatility with the signed coin flows of a hedged short straddle.
+It uses the same synthetic market and fee cases as lesson 5.
+
+The minimum versions are now OptionChainAnalytics 6.3.0 and QIS 6.6.0.
+OptionChainAnalytics adds a rolling ATM volatility and skew query. QIS now
+centres exponentially weighted variance on the current weighted mean. This
+changes the reported volatility of USD NAV. The optional hedge limit uses
+uncentred returns.
+
 The [2024 inverse options study](papers/crypto_options_qf_2024/README.md)
 replaces the synthetic-only study. In source checkouts change
 `papers.inverse_options_qf_2023.replication.run` to

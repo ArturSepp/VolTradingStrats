@@ -51,6 +51,138 @@ Worked example
 
 For a separate entry example, take one short underlying unit, a zero premium rate, a 0.0003 underlying rate and a 12.5% cap. A premium of 0.001 coin gives an entry fee of −0.000125 coin. With a 0.00015 delivery rate and 0.01 coin of intrinsic at expiry, delivery costs another 0.00015 coin.
 
+Weekly volatility and a hedged return
+-------------------------------------
+
+Lesson six uses the same simulated path as lesson five. At 08:00 UTC each
+Friday, sell one put and one call per opening coin at a common ATM strike.
+Each contract represents one underlying unit. Quote the inverse premium in
+coin per unit and settle intrinsic value at the next Friday's index.
+The fixture supplies the annual pricing volatility on each ticket.
+
+Let :math:`A` be the mean of the two entry IVs. The 169 hourly index levels
+from entry through settlement give 168 returns :math:`r_i=\ln(S_i/S_{i-1})`.
+At expiry compute the annualised sample volatility and spread
+
+.. math::
+
+   R = \sqrt{\frac{8760}{167}\sum_{i=1}^{168}(r_i-\bar r)^2},
+   \qquad D = A - R.
+
+Both volatilities are annual decimals. Multiplying :math:`D` by 100 gives
+volatility points. The first seed week enters lesson five's full-path
+statistic but contributes no trade here. Settlement closes one interval
+and supplies the starting level of the next. Use the separate roll records
+to avoid counting the shared hour twice.
+
+From 3 to 10 May 2024 the strike was 54.369782 index points. Annual IV of
+55.000% exceeded realised volatility of 54.409% by 0.591 volatility points.
+The 3.5 bp perpetual fee case produced these signed changes in coin.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Flow
+     - Coin
+   * - Options through settlement
+     - +0.050935980
+   * - Entry fill versus mark
+     - 0.000000000
+   * - Option fees
+     - −0.000705104
+   * - Perpetual P&L
+     - −0.052766268
+   * - Hedge execution
+     - +0.000039984
+   * - Hedge fees
+     - −0.003433564
+   * - Funding
+     - −0.000721434
+
+Opening NAV of 0.940138800 coin fell to 0.933488394 coin, a simple return
+of −0.7074%. Each hourly price move earns or loses money on the previous
+hedge. The position varies with the path, so a sample standard deviation
+alone cannot determine the trading result. Trading at the last price instead
+of the mark helped slightly here. Turnover fees and funding reduced NAV.
+Positive funding debits a long end target. The expiring target is flat.
+
+Risk reversal and log-strike slope
+------------------------------------
+
+Lesson seven targets a call delta of +0.25 and a put delta of −0.25.
+Use the annual decimal IV at each selected strike on the same expiry.
+For call strike :math:`K_C` above put strike :math:`K_P`, the quote and
+slope are
+
+.. math::
+
+   RR = \sigma_C - \sigma_P, \qquad
+   b = \frac{RR}{\ln(K_C/K_P)}.
+
+A positive :math:`100 RR` means the call is richer in volatility points.
+The slope measures decimal IV per unit of log strike. The separate OCA
+history selects the earliest expiry meeting each minimum tenor. It supplies
+no prices for the trading simulation.
+
+In the weekly experiment let :math:`K_0` be the index at issue. Set
+:math:`x=(K/K_0-1)/0.05` and price both rights at :math:`0.55+s x`, with
+:math:`s` equal to zero, +0.02 or −0.02. Each hourly quote uses its dated
+forward and remaining hours divided by 8,760 for time in years. The selected
+strikes are 95% and 105% of the central strike across all three cases.
+Repricing changes both the initial mark and the hedge through time.
+
+The long pair buys a call and sells a put per opening coin. Its debit is
+the call mark less the put mark, in coin per pair. At the next Friday's
+08:00 UTC settlement the signed payoff per pair is
+
+.. math::
+
+   \frac{\max(S_T-K_C,0)-\max(K_P-S_T,0)}{S_T}.
+
+Subtract the debit once to get the option contribution. Add the hourly
+perpetual result, execution, funding and fees to obtain the net change
+in coin. The hedge trade at a shared boundary nets the outgoing hedge
+against the new target. The last trade closes the hedge. Reversing the
+pair negates the gross payoff at equal size. Fees still apply and each
+account sizes the next pair from its own NAV.
+
+Smile curvature and the volatility butterfly
+---------------------------------------------
+
+Lesson eight uses the same weekly clock and the same five strikes.
+The lower put and upper call target 0.25 absolute delta in the interval
+[0.20, 0.30]. Sell both ATM options at the common strike :math:`K_0`.
+Let :math:`A` be the average of those two entry IVs. The butterfly quote
+and the imposed annual pricing IV are
+
+.. math::
+
+   BF = \tfrac12(\sigma_P + \sigma_C) - A, \qquad
+   \sigma(K) = 0.55 + c\left(\frac{K/K_0-1}{0.05}\right)^2.
+
+With :math:`c=0.02`, both outer wings gain two volatility points and the
+ATM IV is unchanged. The selected strikes stay at 95% and 105% of the
+central strike. The risk reversal remains zero. The initial debit in coin
+equals the two wing marks less the two ATM marks. A negative debit is a credit.
+
+Each contract represents one underlying unit. At Friday 08:00 UTC the
+index :math:`S_T` gives the signed coin payoff per package
+
+.. math::
+
+   \frac{\max(K_P-S_T,0)+\max(S_T-K_C,0)-|S_T-K_0|}{S_T}.
+
+Subtract the signed debit once and multiply by the opening coin NAV for
+the option contribution. The wings cap the loss in index points. Conversion
+to coin still depends on the settlement index. The engine hedges the sum
+of the signed exposures. At a shared settlement and entry, charge turnover
+on the change from the carried hedge to the new target. Close the final
+hedge once. Multiply each roll's relative turnover by opening NAV before
+adding traded hedge units across weeks.
+
+Build this four-leg package with ``vts.multi_leg``. The ``vts.butterflies``
+preset uses three strikes and a single option right.
+
 Implementation in vol_trading_strats
 ------------------------------------
 

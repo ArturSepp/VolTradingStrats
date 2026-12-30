@@ -11,14 +11,13 @@ import pandas as pd
 from option_chain_analytics import OptionsDataDFs
 
 import vol_trading_strats as vts
-from vol_trading_strats.backtest.inverse import FLOWS, Ledger
 from vol_trading_strats.synthetic import inverse_random_panel
 
 IMPLIED_VOL = 0.55
 BOOK = "Short Straddle"
 
 
-def calculate() -> tuple[pd.DataFrame, float, dict[str, Ledger]]:
+def calculate() -> tuple[pd.DataFrame, float, dict[str, vts.Ledger]]:
     """Select once and return orders, annualised sample volatility and coin ledgers.
 
     The volatility statistic uses every hourly log index return, including the
@@ -90,7 +89,7 @@ def run_local(local: Locals) -> None:
     print(f"First trade UTC   {orders.entry.iloc[0]:%Y-%m-%d %H:%M}")
     print(f"Annual volatility | realised {realised:.4%} | implied {IMPLIED_VOL:.4%}")
     print("Cumulative flows in coin | 3.5 bp")
-    for flow in FLOWS:
+    for flow in vts.FLOWS:
         print(f"  {flow:18s} {hourly[flow][BOOK].sum():+z.9f}")
     print("Ending NAV in coin | initial NAV 1")
     for label, ledger in ledgers.items():

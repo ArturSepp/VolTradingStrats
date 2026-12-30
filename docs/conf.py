@@ -10,3 +10,10 @@ html_show_sourcelink = False
 html_show_sphinx = False
 html_css_files = ["guide.css"]
 exclude_patterns = ["_build"]
+
+# These three pages opened in a browser on 2026-12-30 but returned HTTP 403 to Sphinx.
+linkcheck_ignore = [
+    r"^https://doi\.org/10\.1080/14697688\.2024\.2364804$",
+    r"^https://support\.deribit\.com/hc/en-us/articles/25944746248989-Fees$",
+    r"^https://support\.deribit\.com/hc/en-us/articles/31424939096093-Inverse-Options$",
+]
