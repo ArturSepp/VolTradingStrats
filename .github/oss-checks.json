@@ -113,7 +113,7 @@
         "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
         "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951",
         "Select an external interpreter",
-        "Locked Python 3.12 build",
+        "Locked Python 3.13 documentation build",
         "Strict Sphinx build and reference health"
       ]
     },
@@ -134,7 +134,7 @@
         "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
         "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951",
         "Select an external interpreter",
-        "Locked Python 3.12 build",
+        "Locked Python 3.13 documentation build",
         "Check published references"
       ]
     },

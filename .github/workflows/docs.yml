@@ -21,14 +21,14 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           version: "0.12.13"
-          python-version: "3.12.14"
+          python-version: "3.13"
           enable-cache: false
       - name: Select an external interpreter
         run: |
           echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/ss-ci" >> "$GITHUB_ENV"
           echo "$RUNNER_TEMP/ss-ci/bin" >> "$GITHUB_PATH"
-      - name: Locked Python 3.12 build
-        run: uv sync --locked --python 3.12.14 --group test --extra docs
+      - name: Locked Python 3.13 documentation build
+        run: uv sync --locked --python 3.13 --extra docs
       - name: Strict Sphinx build and reference health
         run: |
           python -B -m sphinx -E -W --keep-going -b html -d "$RUNNER_TEMP/doctrees" docs "$RUNNER_TEMP/html"

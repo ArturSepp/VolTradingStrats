@@ -19,7 +19,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-docs = ["sphinx>=8,<10"]
+# Sphinx 9.2 supports patched Docutils and requires Python 3.13 or later.
+docs = [
+    "docutils>=0.23.1; python_version >= '3.13'",
+    "sphinx>=9.2,<10; python_version >= '3.13'",
+]
 
 [dependency-groups]
 test = ["pytest>=8", "pyarrow>=14"]

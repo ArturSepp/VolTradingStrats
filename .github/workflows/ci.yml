@@ -28,7 +28,7 @@ jobs:
           echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/ss-ci" >> "$GITHUB_ENV"
           echo "$RUNNER_TEMP/ss-ci/bin" >> "$GITHUB_PATH"
       - name: Locked Python 3.12 build
-        run: uv sync --locked --python 3.12.14 --group test --extra docs
+        run: uv sync --locked --python 3.12.14 --group test
       - name: Fresh syntax, runtime boundaries and lint
         run: |
           python -B .github/contracts.py source

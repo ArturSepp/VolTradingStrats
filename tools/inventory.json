@@ -1,8 +1,8 @@
 {
-  "CHANGELOG.md": "ac3081f3e91dde21310c9a251a5d7e2be21c2e2b55d82e4459272101a775b6ed",
+  "CHANGELOG.md": "f7369077f28a91fb955a5a86ee2c19ae65fcd7a7a4b0450b779c4bc25a24d3c7",
   "CITATION.cff": "0da00f1e2570a0e7e4a89ec46b4333e05bcba32c52b59d4618bbe157e281e354",
   "CODE_OF_CONDUCT.md": "df589352bc058cc5e54c822d0651b36370019867443f1237170438dc47db1d5a",
-  "CONTRIBUTING.md": "124bf0f0a921f4672714801eab988d76a6d174c35149e630a62e252dbeab89cd",
+  "CONTRIBUTING.md": "0fec491580b1290ba0f1020a57dd3274f052ab371b75b1683c517b2b22fc2e22",
   "LICENSE": "5b2008bd3256ab431182b4236153b5c77293f6342691b6831c32135962c14b83",
   "MANIFEST.in": "b38c8aceb4d90dc166df8939a775bb449aeb53300c17bb469a6ba721a6e9066d",
   "NOTICE": "642f9dc9232728837f52cc7628ead9cd561efb33cd8b50a133fac1acd1ed5af3",
@@ -68,7 +68,7 @@
   "papers/crypto_options_qf_2024/replication/trace.py": "fc5a4b160d545474cdfc85b7dfa126bf94925401d2d46db3c36b759e40a3a04f",
   "papers/crypto_options_qf_2024/replication/trades.py": "fd4f6ee0df90e55051434f90b9dc622e868e7a6ed7b1fa407aa1a529582245db",
   "papers/crypto_options_qf_2024/replication/validation.py": "badfa27354aa76174a16abbfe9e6e9050a690b163ebf46ca4a7c862a4cadd273",
-  "pyproject.toml": "4d4effa5fc8b1eec55aa6cc7e9e2b22ad308e1788800fc8c875595dca205eacd",
+  "pyproject.toml": "ed3fca24b2226f8939ad7e7c0cf8d62865e64eb0d0bb869bde322770b783e821",
   "src/vol_trading_strats/__init__.py": "8ed1535e06478620df0c1dc86d6b33a53cdb151d8cbbd2fd5775b06ab9d88c18",
   "src/vol_trading_strats/backtest/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "src/vol_trading_strats/backtest/account.py": "e224568f016a1a8e8cc7e16403a7d63e9a71c8bf5f1d9c706743efdbc6c2c8b6",
@@ -115,6 +115,6 @@
   "tests/test_venue_fees.py": "67952f16ff7b034065d40d97a9c838198f173c3cb676332c70573f9013d70390",
   "tests/test_volatility_risk_premium.py": "2991a8828150a0f6b3021d037514b61977885537e61ae4988e9e7b5893c932bd",
   "tools/figures.py": "49de5a59bc639521c4ff70efca81e734a2533cab1ec766ed2de2bdaa31e51a3f",
-  "tools/verify_distribution.py": "36e7386057bd85cf28fc09a7b130f2a1a1990e001282f9f751c059bb132a9967",
-  "uv.lock": "3623c7d747d985a5ec69f8f4afb8cdb0be8910067e0bde449f2b5ed211957ec2"
+  "tools/verify_distribution.py": "4080552b5fc860296c8fe276cf25a6e3fc455346e3661d7fc3000e32107742f7",
+  "uv.lock": "a8e296798d2f605b82061316a649ba722c49aa647e49de0a4770f5c6522b648e"
 }
