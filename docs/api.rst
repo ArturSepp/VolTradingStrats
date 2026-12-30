@@ -52,4 +52,6 @@ Call ``orders, legs = vts.inverse_orders(data, model_portfolio)`` with the decis
 
 Pass the full hourly market, dated orders and ``books={"Short Straddle": legs}`` to ``vts.backtest_inverse``. Adjacent rolls must meet exactly. The ledger can settle the selector's final open lot if the expiry index is available. If the market ends earlier, use ``liquidate=False``. Check the result with ``ledger.check()``.
 
+``vts.FLOWS`` names the seven signed cash flows, and ``vts.Ledger`` exposes ``hourly``, ``rolls``, ``positions`` and ``check()``.
+
 The first four ``vts.Costs`` arguments select fill, fee base, premium rate and hedge rate. The keyword-only ``underlying_rate=0.0`` and ``delivery_rate=0.0`` add entry and expiry charges per net underlying unit. ``premium_cap=None`` disables both caps. With a cap, each charge uses its own price. At a shared hour the hourly option fee combines delivery on the old roll with entry on the new one. See :doc:`theory` for both formulas, :doc:`schema` for units and :doc:`qf` for the predetermined example.

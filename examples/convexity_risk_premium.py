@@ -11,7 +11,6 @@ import pandas as pd
 from option_chain_analytics import OptionsDataDFs
 
 import vol_trading_strats as vts
-from vol_trading_strats.backtest.inverse import FLOWS
 
 if __package__:
     from ._risk_premium import controlled_smile, decision_panel, fee_cases, market, replay
@@ -158,7 +157,7 @@ def calculate() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         results.append(rows.assign(smile=smile))
     rolls = pd.concat(results, ignore_index=True)
     by_case = rolls.groupby(["smile", "scenario"], sort=False)
-    totals = by_case[list(FLOWS) + ["hedge_volume"]].sum()
+    totals = by_case[list(vts.FLOWS) + ["hedge_volume"]].sum()
     totals["weeks"] = by_case.size()
     totals["terminal_nav"] = by_case.end_nav.last()
     totals["net_return"] = totals.terminal_nav - 1

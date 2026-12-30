@@ -11,7 +11,6 @@ import pandas as pd
 from option_chain_analytics import OptionsDataDFs
 
 import vol_trading_strats as vts
-from vol_trading_strats.backtest.inverse import FLOWS
 
 if __package__:
     from ._risk_premium import decision_panel, market, realised_vol, replay
@@ -95,7 +94,7 @@ def run_local(local: Locals) -> None:
     print(f"Annual IV {trade.entry_iv:.3%} | realised {trade.realised_vol:.3%} | "
           f"spread {100 * trade.spread:+.3f} volatility points")
     print("Signed flows in coin")
-    for flow in FLOWS:
+    for flow in vts.FLOWS:
         print(f"  {flow:16s} {trade[flow]:+.9f}")
     print(f"NAV {trade.start_nav:.9f} {trade.net_coin:+.9f} = {trade.end_nav:.9f} coin"
           f" | return {trade.return_coin:+.4%}")

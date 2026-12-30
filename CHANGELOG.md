@@ -2,6 +2,8 @@
 
 ## Unreleased · 0.4.0.dev1+private
 
+The inverse replay now exposes `vts.FLOWS` and `vts.Ledger` at the package root.
+
 [Lesson 8](examples/convexity_risk_premium.py) prices a four-leg volatility
 butterfly at flat IV and with richer wings. It reconciles the combined
 hedge and compares the three weekly strategies on the same simulated path.

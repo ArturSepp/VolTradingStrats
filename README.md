@@ -23,7 +23,6 @@ One synthetic path, seed 0. Each paid case fills options at mark and charges 3 b
 ```python
 from option_chain_analytics import OptionsDataDFs
 import vol_trading_strats as vts
-from vol_trading_strats.backtest.inverse import FLOWS
 from vol_trading_strats.synthetic import inverse_random_panel
 
 market = inverse_random_panel(weeks=60, implied_vol=0.55, seed=0)
@@ -66,7 +65,7 @@ for label, rate in rates.items():
     books[label] = ledger.hourly.xs("Short Straddle", level=1, axis=1)
 
 print("Cumulative flows in coin | 3.5 bp")
-for flow in FLOWS:
+for flow in vts.FLOWS:
     print(f"  {flow:18s} {books['3.5 bp'][flow].sum():+z.9f}")
 print("Ending NAV in coin | initial NAV 1")
 for label, hourly in books.items():

@@ -263,7 +263,14 @@ def compare_views(case, data, **rules):
 def test_preset_inventory_and_compatibility_imports():
     assert "inverse_orders" in ss.__all__
     assert callable(ss.inverse_orders)
-    assert len(ss.__all__) == 34
+    from vol_trading_strats.backtest.inverse import Ledger
+
+    assert len(ss.__all__) == 36
+    assert {"FLOWS", "Ledger"} <= set(ss.__all__)
+    assert ss.FLOWS == (
+        "option", "entry_vs_mark", "option_fee", "perp", "execution", "hedge_fee", "funding",
+    )
+    assert ss.Ledger is Ledger
     assert ss.long_calls is long_calls
     assert ss.StrategyResults is LongCallResults is ss.LongCallResults
     from vol_trading_strats.backtest import presets

@@ -5,7 +5,6 @@ import pandas as pd
 from option_chain_analytics import OptionsDataDFs
 
 import vol_trading_strats as vts
-from vol_trading_strats.backtest.inverse import FLOWS
 from vol_trading_strats.synthetic import inverse_quote, inverse_random_panel
 
 HOURS = 7 * 24
@@ -152,7 +151,7 @@ def replay(data: OptionsDataDFs, orders: pd.DataFrame, legs: dict[str, float], b
         rolls = ledger.rolls.copy()
         if not rolls[["entry", "expiry"]].equals(orders[["entry", "expiry"]]):
             raise ValueError("Ledger does not cover the decision schedule")
-        rolls["net_coin"] = rolls[list(FLOWS)].sum(axis=1)
+        rolls["net_coin"] = rolls[list(vts.FLOWS)].sum(axis=1)
         rolls["return_coin"] = rolls.end_nav / rolls.start_nav - 1
         if not np.allclose(rolls.net_coin, rolls.end_nav - rolls.start_nav, rtol=0, atol=1e-12):
             raise ArithmeticError("Signed roll flows do not reconcile")

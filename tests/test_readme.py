@@ -40,7 +40,6 @@ ALLOWED_IMPORTS = {
     "option_chain_analytics",
     "vol_trading_strats",
     "vol_trading_strats.synthetic",
-    "vol_trading_strats.backtest.inverse",
     "examples.replay_portfolio",
 }
 
