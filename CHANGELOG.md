@@ -2,7 +2,9 @@
 
 ## Unreleased · 0.4.0.dev1+private
 
-The preview accepts Python 3.12 or later. CI covers Python 3.12 only.
+The preview accepts Python 3.12 or later. CI runs the library tests on Python 3.12.
+Documentation builds now use Python 3.13 and Sphinx 9.2 with Docutils 0.23.1
+or later to fix TeX injection and cross-site scripting in generated output.
 
 The inverse replay now exposes `vts.FLOWS` and `vts.Ledger` at the package root.
 

@@ -120,7 +120,10 @@ def check_metadata(data):
         return s.lower().replace(" ", "").replace("'", '"')
 
     expected = {normalize(s) for s in PROJECT["dependencies"]}
-    expected.add('sphinx<10,>=8;extra=="docs"')
+    expected.update({
+        'docutils>=0.23.1;python_version>="3.13"andextra=="docs"',
+        'sphinx<10,>=9.2;python_version>="3.13"andextra=="docs"',
+    })
     require(
         {normalize(s) for s in meta.get_all("Requires-Dist", [])} == expected,
         "Dependency set mismatch",
