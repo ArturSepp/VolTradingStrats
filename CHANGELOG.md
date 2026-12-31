@@ -2,6 +2,11 @@
 
 ## Unreleased · 0.4.0.dev1+private
 
+The API reference now builds from the documentation for all 36 public exports,
+including the portfolio selectors, account replay and inverse ledger. A test checks
+the reference directives and docstrings against the public API. The contributing
+and security guides explain how to propose changes and report vulnerabilities.
+
 The preview accepts Python 3.12 or later. CI runs the library tests on Python 3.12.
 Documentation builds now use Python 3.13 and Sphinx 9.2 with Docutils 0.23.1
 or later to fix TeX injection and cross-site scripting in generated output.
