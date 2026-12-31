@@ -1,5 +1,5 @@
 {
-  "CHANGELOG.md": "ec0c66411a5f728a818d706eb6f9cf229b99acf0efef95a6cc878b632cf9a877",
+  "CHANGELOG.md": "370dcef5ca0eaf45921f8496ba882c454b8d91dc9ff85a477a9a51f880499226",
   "CITATION.cff": "1415d0f22925090f19bf6729a96670efac30e8f30d698ab64ad8c63906104092",
   "CODE_OF_CONDUCT.md": "eb0cf4c5b394003a2fcb55c8d0b3b27d64bdad055710e03e77d8fc3eeaadb197",
   "CONTRIBUTING.md": "0baa738d2b9d426ec4e226c1e5ae82372b62c43e1adf41cf6cd2d4f849e3a69b",
@@ -16,9 +16,9 @@
   "docs/api.rst": "3e4d479bd0a0c54d80f4f8a329815c5755c5b3d8e4d7693dfd7166eac7e3e378",
   "docs/conf.py": "016e06ecaaa7e2bb5a8b81d7fa2192851709bb2328c55e9f2831b33f0240354d",
   "docs/index.rst": "5385fbf91036dcd43fcce53080f22bea484b61b9953bb22188c610e62f301e15",
-  "docs/limitations.rst": "d36a4ed62dd9764ddbd808b0fcdc3f0abb5b04df82c1e90e006cb75c82b15ca0",
+  "docs/limitations.rst": "4ed53bc9b5b6bf9c126d9ad767bd32a335a923145f4445a3827170148ae06265",
   "docs/qf.rst": "f6a36d404281ff25f4341112195ac37bbe6bb14bce1d87bba486522adb34b66f",
-  "docs/quickstart.rst": "3bba447f9aa0a504d6f3990422d99096dc8c07156e59b6eac8f4436f49bfcff6",
+  "docs/quickstart.rst": "3c835229d787d9e92a9e1bf50633d523b604684c7a57a27479f0bfdac5dda178",
   "docs/schema.rst": "10d8b7c0aea119200635b530f06aeda7b9bad0a0162a40f9bd00e05f0a6e3ed2",
   "docs/theory.rst": "f0de1fbea3c487568f8b96d856d2709fc3be7f647b617e316f92390ac7988b22",
   "docs/troubleshooting.rst": "7f837521f32a01399a671b8296da605f1a78cfcb38481ce7a79a1a18040a197e",

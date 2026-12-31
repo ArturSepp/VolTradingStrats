@@ -61,9 +61,9 @@ jobs:
         run: |
           uv export --locked --no-dev --no-emit-project --no-hashes --output-file "$RUNNER_TEMP/runtime.txt" --quiet
           audit_args=()
-          # Pillow 13.0.0 ImageMath, reviewed 2026-12-30. Remove on a fix or by 2027-01-11 UTC.
+          # Pillow 13.0.0 ImageMath, reviewed 2026-12-30 and 2026-12-31. Remove on a fix or by 2027-02-08 UTC.
           today=$(date -u +%F)
-          if [[ "$today" < 2027-01-11 ]] && grep -qx 'pillow==13\.0\.0' "$RUNNER_TEMP/runtime.txt" &&
+          if [[ "$today" < 2027-02-08 ]] && grep -qx 'pillow==13\.0\.0' "$RUNNER_TEMP/runtime.txt" &&
              latest=$(curl -fsS --max-time 15 https://pypi.org/pypi/pillow/json | jq -r '.info.version') &&
              [[ "$latest" == 13.0.0 ]]; then
             audit_args=(--ignore-vuln GHSA-rr9w-vmjp-9cg9)
