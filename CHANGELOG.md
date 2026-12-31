@@ -2,6 +2,22 @@
 
 ## Unreleased · 0.4.0.dev1+private
 
+[Lesson 12](examples/perp_vs_futures.py) compares completed hourly
+perpetual funding with dated futures basis across an expiry. It runs
+offline with simulated prices or saved BTC or ETH responses from OCA.
+
+[Lesson 11](examples/portfolio_rolls.py) follows overlapping short
+straddles through weekly rolls. Compare signed lots and account fills
+on the offline BTC example or supply prepared BTC or ETH observations.
+
+[Lesson 10](examples/delta_hedge.py) traces hourly option P&L, perpetual
+hedging, funding and fees for long and short inverse calls. It runs offline
+and accepts a named call from prepared OCA observations.
+
+[Lesson 9](examples/account_sizing.py) compares fixed and NAV sizing in
+coin and USD for identical weekly short straddles. It runs offline and
+accepts prepared OCA observations with current entry and expiry marks.
+
 Reinvested-coin accounts now report USD NAV on timestamped data, including
 the volatility and risk views. Option attribution includes realised gains and
 losses transferred to the coin holding. Only total USD NAV includes the spot

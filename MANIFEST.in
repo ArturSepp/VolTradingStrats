@@ -7,9 +7,17 @@ include examples/README.md examples/first_success.py examples/multi_leg.py examp
 include examples/_risk_premium.py examples/volatility_risk_premium.py
 include examples/skew_risk_premium.py
 include examples/convexity_risk_premium.py
+include examples/account_sizing.py
+include examples/delta_hedge.py
+include examples/portfolio_rolls.py
+include examples/perp_vs_futures.py
 include tests/test_volatility_risk_premium.py
 include tests/test_skew_risk_premium.py
 include tests/test_convexity_risk_premium.py
+include tests/test_account_sizing_example.py
+include tests/test_delta_hedge_example.py
+include tests/test_portfolio_rolls_example.py
+include tests/test_perp_vs_futures_example.py
 include tests/*.py tests/backtest/equity_settlement_test.py tests/fixtures/trades.csv tests/fixtures/nav.csv tests/fixtures/monthly.csv
 include papers/__init__.py
 include papers/crypto_options_qf_2024/__init__.py papers/crypto_options_qf_2024/README.md

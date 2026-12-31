@@ -17,7 +17,7 @@ Inverse replay requires contiguous rolls, one expiry per roll and stable signed 
 Replay a weekly inverse straddle
 --------------------------------
 
-Install the local source with ``python -m pip install .`` in an external Python 3.12 environment. From the source root run ``python examples/inverse_straddles.py``. The eight tutorials and synthetic study accompany the source. The wheel contains the library.
+Install the local source with ``python -m pip install .`` in an external Python 3.12 environment. From the source root run ``python examples/inverse_straddles.py``. The twelve tutorials and synthetic study accompany the source. The wheel contains the library.
 
 The account starts with one coin on 5 January 2024 at 08:00 UTC. The first week seeds net asset value (NAV). Observe the chain on Fridays and replay the positions hourly through 28 February 2025 at 08:00 UTC. Annualised realised volatility is 54.8790% over all 10,080 hourly log returns, against 55% implied.
 
@@ -73,6 +73,25 @@ The same decisions under two accounts
 -------------------------------------
 
 In :download:`lesson 3 <../examples/replay_portfolio.py>`, both accounts start at USD 100,000 and replay the same six instructions without hedging. Constant trade levels of USD 10,000 and USD 20,000 yield final NAVs of USD 99,862.25 and USD 99,724.50. See the sizing figure in :doc:`quickstart`.
+
+In :download:`lesson 9 <../examples/account_sizing.py>`, a loss on a weekly
+BTC straddle reduces the next position when the account sizes from its
+current balance. Compare fixed and NAV sizing in coin and USD on the same
+synthetic Friday observations in :doc:`quickstart`.
+
+In :download:`lesson 10 <../examples/delta_hedge.py>`, follow a simulated
+inverse call to expiry. Compare hourly option and perpetual P&L in BTC
+before and after funding and fees. See :doc:`quickstart` for the timing.
+
+In :download:`lesson 11 <../examples/portfolio_rolls.py>`, inspect the
+simulated Friday ladder before and after each roll. Two lots in the same
+option can have different closing dates. See :doc:`quickstart` for the
+allocation and the corresponding BTC quantities.
+
+In :download:`lesson 12 <../examples/perp_vs_futures.py>`, compare the
+funding paid on a long BTC hedge over the previous day with the current
+basis of each live future. See :doc:`quickstart` for the hourly alignment
+and optional local inputs.
 
 Build a model portfolio
 -----------------------
