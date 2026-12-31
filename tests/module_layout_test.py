@@ -2,6 +2,7 @@
 
 import ast
 import re
+import subprocess
 import tomllib
 from importlib.util import resolve_name
 from pathlib import Path
@@ -14,9 +15,21 @@ TESTS = ROOT / "tests"
 RUN_DIRS = {"run", "runners"}
 
 
+def _paper_files():
+    """Include staged and new public files, even if a tracked path is now ignored."""
+    if not (ROOT / ".git").exists():  # Unpacked source distribution.
+        return [p for p in PAPERS.rglob("*") if p.is_file()]
+    paths = subprocess.check_output(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "papers"],
+        cwd=ROOT,
+    ).decode("utf8")
+    return [ROOT / name for name in paths.split("\0") if name]
+
+
 def _modules():
-    for root in (CORE, PAPERS, EXAMPLES, TESTS):
+    for root in (CORE, EXAMPLES, TESTS):
         yield from sorted(root.rglob("*.py"))
+    yield from (path for path in _paper_files() if path.suffix == ".py")
 
 
 def _module_name(path: Path) -> str:
@@ -44,6 +57,10 @@ PUBLIC_TUTORIALS = {
     EXAMPLES / "volatility_risk_premium.py",
     EXAMPLES / "skew_risk_premium.py",
     EXAMPLES / "convexity_risk_premium.py",
+    EXAMPLES / "account_sizing.py",
+    EXAMPLES / "delta_hedge.py",
+    EXAMPLES / "portfolio_rolls.py",
+    EXAMPLES / "perp_vs_futures.py",
 }
 RISK_HELPER = EXAMPLES / "_risk_premium.py"
 USES_RISK_HELPER = {
@@ -210,7 +227,7 @@ def test_inventory():
         n for n in manifest if n.endswith(".py") and not n.startswith("tools/") and not n.startswith("docs/")
     }
     assert len(list(CORE.rglob("*.py"))) == 22
-    assert len(PUBLIC_TUTORIALS) == 8
+    assert len(PUBLIC_TUTORIALS) == 12
     assert set(EXAMPLES.glob("*.py")) == PUBLIC_TUTORIALS | {RISK_HELPER}
 
 
@@ -244,7 +261,7 @@ def test_production_modules_do_not_own_development_dispatchers() -> None:
 
 
 def test_public_tutorials_dispatch_one_local_case():
-    assert len(PUBLIC_TUTORIALS) == 8
+    assert len(PUBLIC_TUTORIALS) == 12
     for path in PUBLIC_TUTORIALS:
         assert path.parent == EXAMPLES and path.is_file()
         module = _tree(path)
@@ -336,22 +353,38 @@ def test_source_roots_and_paper_direction():
     for path in TESTS.rglob("*.py"):
         # Check imports in both Python statements and subprocess snippets.
         assert not re.search(r"(?m)^\s*(?:from|import)\s+papers\b", path.read_text("utf8"))
-    assets = {path.relative_to(study.parent).as_posix()
-              for path in study.parent.rglob("*")
-              if path.is_file() and path.suffix not in {".py", ".pyc"}
-              and "__pycache__" not in path.parts}
-    assert assets == {
+    assets = {
+        path.relative_to(study.parent).as_posix()
+        for path in _paper_files()
+        if path.is_relative_to(study.parent) and path.suffix not in {".py", ".pyc"}
+        and "__pycache__" not in path.parts
+    }
+    expected = {
         "README.md", "replication/README.md", "replication/EXHIBITS.md",
         "replication/DERIBIT_HISTORY.md", "replication/market.json",
         "replication/example/archive_check.csv", "replication/example/published.csv",
         "replication/example/manifest.json",
     }
+    # The manuscript is available in the checkout but excluded from the sdist.
+    if (ROOT / ".git").exists() or (study.parent / "paper").exists():
+        expected |= {
+            "paper/btc_inverse_options.tex", "paper/btc_inverse_options.pdf", "paper/references.bib",
+            "paper/figures/BTC_coin_regimes.pdf", "paper/figures/ETH_coin_regimes.pdf",
+            "paper/figures/call_overwrite.pdf", "paper/figures/delta_comp.pdf",
+            "paper/figures/funded_put.pdf", "paper/figures/funding_rates.pdf",
+            "paper/figures/pnl_comp.pdf", "paper/figures/straddle_coin.pdf",
+            "paper/figures/straddle_usd.pdf",
+        }
+    assert assets == expected
+    assert all((study.parent / name).is_file() for name in expected)
     assert {f.name for f in (study/"example").glob("*.csv")} == {"published.csv", "archive_check.csv"}
     assert not any(p.suffix in {".parquet", ".feather", ".pkl", ".db"} for p in _study_files())
 
 
 def _study_files():
-    return (p for folder in (PAPERS,CORE,TESTS,EXAMPLES) for p in folder.rglob("*") if p.is_file())
+    yield from _paper_files()
+    for folder in (CORE, TESTS, EXAMPLES):
+        yield from (p for p in folder.rglob("*") if p.is_file())
 
 
 def test_imports_resolve_to_src():

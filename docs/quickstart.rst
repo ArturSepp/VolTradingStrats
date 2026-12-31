@@ -19,6 +19,10 @@ Run these commands in the source root with a dedicated Python 3.12 environment. 
    $ python examples/volatility_risk_premium.py
    $ python examples/skew_risk_premium.py
    $ python examples/convexity_risk_premium.py
+   $ python examples/account_sizing.py
+   $ python examples/delta_hedge.py
+   $ python examples/portfolio_rolls.py
+   $ python examples/perp_vs_futures.py
 
 From quotes to instructions
 ----------------------------
@@ -121,3 +125,75 @@ At a 3.5 bp perpetual fee, the flat case lost 14.234% in coin over 59 weeks.
 With richer wings it lost 22.615%. Repricing changes the hedge as well as
 the opening premium. See :doc:`theory` for the payoff and :doc:`limitations`
 for the limits of the comparison.
+
+Size weekly straddles in coin or dollars
+----------------------------------------
+
+Run :download:`lesson 9 <../examples/account_sizing.py>` on its own. Each
+leg of a weekly synthetic BTC straddle sells half the sizing base. Both
+accounts funded in coin start with 1 BTC. The two USD accounts start with
+USD 100 at the same spot. Mark fills incur a fee of 0.5% of entry premium.
+There is no hedge. The script holds only the next Friday's expiry.
+
+When spot reaches USD 120 on 12 January 2024 at 08:00 UTC, the previous
+short pair settles at a loss. The fixed USD account sells 0.416667 BTC
+per leg. Sizing from the remaining USD balance reduces that to 0.388739 BTC.
+Both legs use the same balance before the new fees.
+
+Call ``examples.account_sizing.calculate()`` to inspect the decisions, fills,
+wealth at each Friday's spot and simple returns. For a local study pass
+an observed OCA history with matched provenance and expiry marks. The
+standard prior-print cache only provides estimates before expiry. See the
+:download:`example guide <../examples/README.md>` for the required observations.
+
+Follow the hedge through expiry
+-------------------------------
+
+Run :download:`lesson 10 <../examples/delta_hedge.py>` offline. It compares
+one long and one short inverse BTC call with and without hourly hedging.
+Each account starts with 1 BTC. The zero-cost comparison excludes fees
+and funding. The paid case uses signed hourly funding, 0.5% of the entry
+premium and 3.5 basis points on hedge turnover including the last close.
+
+At 05:00 UTC on 12 January 2024 the simulated long call gained 0.0146566 BTC
+over the prior hour. The hedge held since 04:00 lost 0.0092385 BTC.
+The option is nonlinear and the perpetual price can diverge from spot.
+Rebalancing at 05:00 changes the next hour's exposure.
+
+Call ``examples.delta_hedge.calculate()`` to inspect the hourly flows, executed
+lots and totals. To use observed OCA inputs, pass the history and a named
+call with a full hourly clock, realised funding and a terminal mark. See
+the :download:`local input example <../examples/README.md>`.
+
+Trace a weekly roll
+-------------------
+
+Run :download:`lesson 11 <../examples/portfolio_rolls.py>` offline. At each
+Friday 08:00 UTC fixing the simulated account sells the put and call nearest
+spot at each Friday expiry through one calendar month. Each right receives
+25% of a fixed 2 BTC trading level. Four expiries give a signed allocation
+of −0.0625 per leg and a position of −0.125 BTC.
+
+Call ``examples.portfolio_rolls.calculate()`` and compare ``before``, ``model``
+and ``after`` by trade ID. At expiry or after two weeks, whichever comes
+first, a close repeats the original allocation. Compare ``fills`` for the
+actual quantities. See the :download:`example guide <../examples/README.md>`
+for an optional local OCA replay and its coverage requirements.
+
+Compare perpetual funding and futures basis
+-------------------------------------------
+
+Run :download:`lesson 12 <../examples/perp_vs_futures.py>` offline.
+A book with negative option delta can use a long hedge. Positive hourly
+funding debits the perpetual holder. At 00:00 UTC on 9 January 2024 the
+simulated long hedge paid 4.2437% annualised over the last 24 hours.
+The 12 January future then quoted a 6% annualised premium. At 08:00 UTC
+on 12 January that contract expires and the 26 January future becomes
+the nearest live maturity.
+
+Call ``examples.perp_vs_futures.calculate()`` for the unrounded hourly
+funding, basis by maturity and daily observations. The futures quote
+describes the spread at the observation time. Realised hedge P&L also
+depends on later prices, hedge quantities, execution and rolls. The
+:download:`example guide <../examples/README.md>` explains how to replay
+matching OCA response files and align hourly candles by their close.

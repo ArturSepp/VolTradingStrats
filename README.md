@@ -15,7 +15,7 @@ Inverse replay requires contiguous rolls, one expiry per roll and stable signed 
 
 ## Replay a weekly inverse straddle
 
-In an external Python 3.12 environment, install from GitHub with `python -m pip install "git+https://github.com/ArturSepp/VolTradingStrats"` or run `python -m pip install .` from the source root. Run `python examples/inverse_straddles.py` or copy the example below. Each block runs independently from this directory. The wheel contains the library. The source includes eight tutorials and the [Lucic and Sepp (2024) inverse options study](papers/crypto_options_qf_2024/README.md). Run two model figures and a synthetic hedge offline. Historical exhibits require your own authorised inputs.
+In an external Python 3.12 environment, install from GitHub with `python -m pip install "git+https://github.com/ArturSepp/VolTradingStrats"` or run `python -m pip install .` from the source root. Run `python examples/inverse_straddles.py` or copy the example below. Each block runs independently from this directory. The wheel contains the library. The source includes twelve tutorials and the [Lucic and Sepp (2024) inverse options study](papers/crypto_options_qf_2024/README.md). Run two model figures and a synthetic hedge offline. Historical exhibits require your own authorised inputs.
 
 Start at one coin on 5 January 2024 at 08:00 UTC. Select contracts on Fridays and replay them hourly through 28 February 2025 at 08:00 UTC. The first week seeds the account. Annualised realised volatility is 54.8790% over all 10,080 hourly log returns, against 55% implied.
 
@@ -157,6 +157,44 @@ for size in (10_000.0, 20_000.0):
 ```
 
 The accounts finish at USD 99,862.25 and USD 99,724.50. Doubling the constant trade level doubles dollar profit and loss along this path.
+
+## How much does each account sell after a loss?
+
+Run `python examples/account_sizing.py` for [lesson 9](examples/account_sizing.py).
+The simulation sells unhedged weekly BTC straddles at mark, paying 0.5% of
+entry premium. On 12 January 2024 at 08:00 UTC spot reached USD 120.
+With the same −0.5 allocation per leg, a fixed USD 100 budget sold
+0.416667 BTC per leg. Sizing from the remaining USD balance sold 0.388739 BTC.
+The [example guide](examples/README.md#why-do-the-lot-sizes-differ)
+compares both coin accounts and describes the optional observed OCA inputs.
+
+## What does a delta hedge offset?
+
+Run `python examples/delta_hedge.py` for [lesson 10](examples/delta_hedge.py).
+In the hour ending 05:00 UTC on 12 January 2024, the simulated long call
+gained 0.0146566 BTC and the short perpetual lost 0.0092385 BTC before
+funding and fees. The [hourly calculation](examples/README.md#what-does-the-hedge-offset)
+uses the hedge held during the move. Reverse the position on the same path
+to see which flows change sign and which charges remain.
+
+## Which lots roll on Friday?
+
+Run `python examples/portfolio_rolls.py` for [lesson 11](examples/portfolio_rolls.py).
+At 08:00 UTC on 19 January 2024 the simulated account closes one lot in
+the 26 January BTC put, keeps a second lot in the same put and opens a
+third. Follow each trade ID in the [roll schedule](examples/README.md#which-lots-stay-open)
+to see how a 25% weekly allocation becomes a short position of 0.125 BTC
+per leg across four expiries.
+
+## What does a long hedge cost?
+
+Run `python examples/perp_vs_futures.py` for [lesson 12](examples/perp_vs_futures.py).
+At 00:00 UTC on 9 January 2024 the simulated long BTC perpetual had paid
+funding at a 4.2437% annualised rate over the previous day. The nearest
+future then quoted a 6% annualised premium with 80 hours left. The
+[seven-day comparison](examples/README.md#which-hedge-carries-the-cost)
+shows the next contract at expiry and explains why these rates alone
+cannot tell you which hedge would have earned more.
 
 ## Build a model portfolio
 

@@ -2,7 +2,19 @@
 
 Vladimir Lucic and Artur Sepp, [*Quantitative Finance* 24(7), 851–869 (2024)](https://doi.org/10.1080/14697688.2024.2364804).
 
-This code follows the exhibit numbering in the SSRN revision of 19 December 2026. Start with the [offline examples](replication/README.md#offline) to calculate Figures 1 and 2 or run a simulated options account. The [exhibit guide](replication/EXHIBITS.md) gives the input fields, clocks, currency conventions and commands for each figure and table.
+The repository includes the [SSRN revision of 19 December 2026](paper/btc_inverse_options.pdf) and its [LaTeX source](paper/btc_inverse_options.tex). The bibliography and all nine figures are included.
+
+To rebuild the PDF without overwriting the submitted copy, copy the `paper/` directory to a separate location. Run these commands in the copy.
+
+```sh
+pdflatex btc_inverse_options.tex
+bibtex btc_inverse_options
+pdflatex btc_inverse_options.tex
+pdflatex btc_inverse_options.tex
+pdflatex btc_inverse_options.tex
+```
+
+The replication code follows the exhibit numbering in this revision. Start with the [offline examples](replication/README.md#offline) to calculate Figures 1 and 2 or run a simulated options account. The [exhibit guide](replication/EXHIBITS.md) gives the input fields, clocks, currency conventions and commands for each figure and table.
 
 ## What has been reproduced
 
