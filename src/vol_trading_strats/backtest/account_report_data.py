@@ -373,7 +373,8 @@ class ReportData:
                           freq: Optional[str] = 'D'
                           ) -> Union[pd.DataFrame, pd.Series]:
         """Return cumulative P&L in coin, rebased to zero at the first retained observation,
-        optionally by component.
+        optionally by component. For reinvested coin, realised option P&L includes
+        transfers into the coin holding before sampling and rebasing.
         """
         if with_attribution:
             if aggregate_options_pnl:  # baseline for reporting
@@ -386,6 +387,15 @@ class ReportData:
 
             else:
                 coin_base_pnl = self.pnl_coin[['portfolio_nav', 'cum_option_total_pnl', 'cum_delta_pnl']].copy()
+
+            if self.account_specs.portfolio_sizing is PortfolioSizing.REINVESTED_COIN_LEVEL:
+                # The ledger moves realised option P&L into invested coins on close.
+                if aggregate_options_pnl:
+                    column = 'Options'
+                else:
+                    column = 'cum_option_realised_pnl' if add_option_mtm_pnl else 'cum_option_total_pnl'
+                reinvested = self.invested_coin_position - self.account_specs.get_initial_deposit_coin()
+                coin_base_pnl[column] += reinvested
         else:
             coin_base_pnl = self.pnl_coin['portfolio_nav'].copy()
 
@@ -404,7 +414,8 @@ class ReportData:
                          freq: Optional[str] = 'D'
                          ) -> Union[pd.DataFrame, pd.Series]:
         """Return cumulative P&L in USD, rebased to zero at the first retained observation,
-        optionally by component.
+        optionally by component. Reinvested option proceeds are valued at current spot.
+        Only total P&L includes the spot move on the original coin deposit.
         """
         if with_attribution:
             if aggregate_options_pnl:
@@ -417,6 +428,11 @@ class ReportData:
 
             else:
                 usd_base_pnl = self.pnl_usd[['portfolio_nav', 'cum_option_total_pnl', 'cum_delta_pnl']].copy()
+
+            if self.account_specs.portfolio_sizing is PortfolioSizing.REINVESTED_COIN_LEVEL:
+                column = 'Options' if aggregate_options_pnl else 'cum_option_total_pnl'
+                reinvested = self.invested_coin_position - self.account_specs.get_initial_deposit_coin()
+                usd_base_pnl[column] += reinvested * self.spot_price
         else:
             usd_base_pnl = self.pnl_usd['portfolio_nav'].copy()
 
@@ -469,8 +485,9 @@ class ReportData:
                      ) -> Union[pd.DataFrame, pd.Series]:
         """Return USD NAV from the initial deposit and rebased P&L. For coin funding, use the
         first retained spot for the deposit and current spot for coin P&L. Reinvested coin
-        sizing also includes the change in value of the original coins. The optional spot
-        column includes the full series in USD per unit.
+        sizing includes the original coins' change in value only in total NAV. Each
+        component starts at the deposit valued at the first retained spot. The optional
+        spot column includes the full series in USD per unit.
         """
         spot_price = self.get_spot_price(time_period=time_period, freq=freq)
 
@@ -484,11 +501,10 @@ class ReportData:
             else:
                 navs_usd = deposit_usd0 + pnl_coin.multiply(spot_price.to_numpy())
 
-            # for covered positions we need to account for p&l on invested position
             if self.account_specs.portfolio_sizing == PortfolioSizing.REINVESTED_COIN_LEVEL:
-                pnl_on_long_coin = (spot_price.to_numpy()-spot_price[0]) * deposit_coin0
+                pnl_on_long_coin = (spot_price.to_numpy() - spot_price.iloc[0]) * deposit_coin0
                 if with_attribution:
-                    navs_usd['portfolio_nav'] += pnl_on_long_coin
+                    navs_usd['Total'] += pnl_on_long_coin
                 else:
                     navs_usd += pnl_on_long_coin
 

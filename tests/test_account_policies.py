@@ -5,6 +5,7 @@ import logging
 import numpy as np
 import pandas as pd
 import pytest
+import qis
 from option_chain_analytics import OptionsDataDFs
 
 import vol_trading_strats as ss
@@ -159,6 +160,94 @@ def test_reinvested_profit_transfers_to_invested_coins(data):
     assert x.loc[ROLL, "invested"] == pytest.approx(1099.5)
     assert x.loc[ROLL, "gross_option_units"] == pytest.approx(2199.0)
     assert x.loc[END, "invested"] == pytest.approx(1099.5 * 1.0995)
+
+
+@pytest.fixture(scope="module", params=[False, True], ids=["current", "historical"])
+def reinvested_report(request):
+    d = panel()
+    # Vary the USD conversion independently of the synthetic option and hedge quotes.
+    d.spot_data.loc[ROLL:, "close"] = 110.0
+    d.spot_data.loc[ROLL + 24 * H:, "close"] = 125.0
+    spec = SPEC._replace(
+        portfolio_sizing=ss.PortfolioSizing.REINVESTED_COIN_LEVEL, trade_level_coin=None
+    )
+    return crypto(d, spec, historical=request.param)
+
+
+def test_reinvested_option_attribution_matches_ledger_flows(reinvested_report):
+    r = reinvested_report
+    x = r.account_ledger
+    options = (x.gross_option_pnl + x.execution_pnl - x.option_fee).cumsum() + x.deferred_entry
+    hedge = (x.gross_hedge_pnl + x.funding - x.hedge_fee).cumsum()
+    assert options.loc[END] == pytest.approx(208.90025)
+    p = r.get_coin_base_pnl(with_attribution=True, freq=None)
+    assert list(p) == ["Total", "Options", "Delta Hedge"]
+    np.testing.assert_allclose(p["Options"], options, atol=1e-10)
+    np.testing.assert_allclose(p["Delta Hedge"], hedge, atol=1e-10)
+    np.testing.assert_allclose(p["Total"], options + hedge, atol=1e-10)
+    coin = r.get_navs_coin(with_attribution=True, freq=None)
+    np.testing.assert_allclose(coin["Total"], x.nav)
+    np.testing.assert_allclose(coin["Options"], 1000 + options)
+    raw = r.get_coin_base_pnl(with_attribution=True, aggregate_options_pnl=False, freq=None)
+    np.testing.assert_allclose(raw.cum_option_total_pnl, options, atol=1e-10)
+    split = r.get_coin_base_pnl(
+        with_attribution=True, aggregate_options_pnl=False, add_option_mtm_pnl=True, freq=None
+    )
+    np.testing.assert_allclose(split.cum_option_realised_pnl, x.realized.cumsum(), atol=1e-10)
+    np.testing.assert_allclose(split.cum_option_realised_pnl + split.option_mtm_pnl, options, atol=1e-10)
+    r.check_accounting()
+
+
+def test_reinvested_usd_base_pnl_separates_original_coin_move(reinvested_report):
+    r = reinvested_report
+    p = r.get_usd_base_pnl(with_attribution=True, freq=None)
+    # The original deposit earns spot P&L separately from the transferred option profits.
+    assert p.loc[END, "Options"] == pytest.approx(208.90025 * 125)
+    spot_pnl = 1000 * (r.spot_price - 100)
+    np.testing.assert_allclose(p["Total"], p["Options"] + p["Delta Hedge"] + spot_pnl, atol=1e-8)
+    np.testing.assert_allclose(p["Total"], r.get_usd_base_pnl(freq=None))
+
+
+def test_reinvested_usd_nav_and_risk_views(reinvested_report):
+    r = reinvested_report
+    expected = r.account_ledger.nav * r.spot_price
+    np.testing.assert_allclose(r.get_navs_usd(freq=None), expected)
+    np.testing.assert_allclose(r.get_nav_with_risk()["NAV USD"], expected)
+    vol = r.get_usd_nav_vol(freq=None)
+    assert vol.index.equals(expected.index) and np.isfinite(vol.iloc[-1])
+
+
+@pytest.mark.parametrize("freq", [None, "D"])
+def test_reinvested_usd_attribution_rebases_at_first_retained_spot(reinvested_report, freq):
+    r = reinvested_report
+    x = r.account_ledger
+    period = qis.TimePeriod(ROLL, END)
+    nav = r.get_navs_usd(with_attribution=True, time_period=period, freq=freq)
+    assert list(nav) == ["Total", "Options", "Delta Hedge"]
+    spot = r.spot_price.loc[nav.index]
+    assert (spot.iloc[0], spot.iloc[-1]) == (110, 125)
+    balances = x.nav.loc[nav.index]
+    expected = (1000 + balances - balances.iloc[0]) * spot
+    np.testing.assert_allclose(nav.Total, expected, atol=1e-8)
+    np.testing.assert_allclose(nav.Total, r.get_navs_usd(time_period=period, freq=freq))
+    hedge = (x.gross_hedge_pnl + x.funding - x.hedge_fee).cumsum().loc[nav.index]
+    hedge_change = hedge - hedge.iloc[0]
+    np.testing.assert_allclose(nav["Delta Hedge"], 110000 + hedge_change * spot)
+    np.testing.assert_allclose(nav.Options, 110000 + (balances - balances.iloc[0] - hedge_change) * spot)
+    full = r.get_navs_usd(with_attribution=True, add_spot=True, freq=None)
+    np.testing.assert_allclose(full.Total, x.nav * r.spot_price)
+    assert full.loc[END, "Options"] == pytest.approx(100000 + 208.90025 * 125)
+
+
+def test_reinvested_forced_loss_is_attributed_to_options():
+    spec = UNHEDGED._replace(
+        portfolio_sizing=ss.PortfolioSizing.REINVESTED_COIN_LEVEL, trade_level_coin=None
+    )
+    r = crypto(shock(shift=0.025), spec, risk_policy=STOP)
+    p = r.get_coin_base_pnl(with_attribution=True, freq=None)
+    assert p.loc[OPEN + H:, "Options"].eq(-50).all()
+    np.testing.assert_allclose(p.Total, p.Options)
+    assert r.get_navs_usd(with_attribution=True, freq=None).loc[END, "Total"] == pytest.approx(95000)
 
 
 def test_replay_same_allocations_under_multiple_accounts():

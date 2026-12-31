@@ -2,6 +2,11 @@
 
 ## Unreleased · 0.4.0.dev1+private
 
+Reinvested-coin accounts now report USD NAV on timestamped data, including
+the volatility and risk views. Option attribution includes realised gains and
+losses transferred to the coin holding. Only total USD NAV includes the spot
+move on the original deposit.
+
 The API reference now builds from the documentation for all 36 public exports,
 including the portfolio selectors, account replay and inverse ledger. A test checks
 the reference directives and docstrings against the public API. The contributing
