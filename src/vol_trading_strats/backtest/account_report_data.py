@@ -96,7 +96,7 @@ class AccountSpecs(NamedTuple):
     Attributes:
         pnl_accounting: Currency of the deposit and the reconciled statement. Set the sizing
             mode to match.
-        acount_id: Account label. The accounting mode determines the currency.
+        account_id: Account label. The accounting mode determines the currency.
         initial_deposit_coin: Positive opening balance in coin for coin accounting only.
         trade_level_coin: Positive fixed trade base in coin for constant coin sizing.
         initial_deposit_usd: Positive opening balance in USD for USD accounting only.
@@ -117,7 +117,7 @@ class AccountSpecs(NamedTuple):
             true. Otherwise use the mark. The premium charge applies independently.
     """
     pnl_accounting: PnlAccounting = PnlAccounting.USD
-    acount_id: str = 'USD'
+    account_id: str = 'USD'
     initial_deposit_coin: Optional[float] = None
     trade_level_coin: Optional[float] = None
     initial_deposit_usd: Optional[float] = None

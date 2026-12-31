@@ -9,7 +9,13 @@ from scipy.special import ndtr
 
 
 def call_panel() -> OptionsDataDFs:
-    """One synthetic index at 23:00 UTC on business days, with USD premiums."""
+    """Generate an index option chain and its spot series for the USD account.
+
+    Returns:
+        A deterministic OCA panel at 23:00 UTC on weekdays from 2 January
+        to 29 March 2024. Premiums are in USD per underlying unit and each
+        contract represents 100 units.
+    """
     times = pd.bdate_range("2024-01-02", "2024-03-29", tz="UTC") + pd.Timedelta(hours=23)
     return generate_simulated_options_data(
         ticker="DEMO",
@@ -21,18 +27,36 @@ def call_panel() -> OptionsDataDFs:
 
 
 def inverse_quote(forward, strike, sign, std):
-    """Undiscounted forward-normalised premium and delta for sign +1 or -1."""
+    """Compute an undiscounted inverse option premium and signed forward delta.
+
+    Args:
+        forward: Dated forward in USD per coin.
+        strike: Exercise price in the same units as the forward.
+        sign: +1 for a call or -1 for a put.
+        std: Annualised decimal volatility times the square root of years
+            to expiry. The hourly panels use 8,760 hours per year.
+
+    Returns:
+        The premium divided by the forward (coin per underlying unit) and
+        the dimensionless delta of the unnormalised premium with respect to
+        the forward. The inputs fix both values without a separate clock
+        or random draw.
+    """
     d1 = np.log(forward / strike) / std + std / 2
     delta = sign * ndtr(sign * d1)
     return np.maximum(delta - sign * strike / forward * ndtr(sign * (d1 - std)), 0), delta
 
 
 def inverse_panel() -> tuple[OptionsDataDFs, pd.DataFrame]:
-    """Return 60 predetermined weekly ATM pairs and a complete hourly market.
+    """Generate 60 weekly inverse call and put pairs with predetermined orders.
 
-    OCA carries the data. Premiums are in coin, funding is a decimal accrual
-    per hour, and the perpetual and dated forward have distinct bases.
-    The final index observation supplies the last intrinsic settlement.
+    Returns:
+        A deterministic OCA panel and a table of entries, expiries and tickers.
+        The hourly UTC clock starts on 5 January 2024 at 08:00. At each Friday
+        entry the rounded index sets the strike for both legs. Premiums are
+        in coin per underlying unit, prices of the index, dated forward and
+        perpetual are in USD per coin, and funding is a signed decimal per
+        hour. The final index observation supplies the last settlement.
     """
     clock = pd.date_range("2024-01-05 08:00", periods=60 * 168 + 1, freq="h", tz="UTC")
     t = np.arange(len(clock))
