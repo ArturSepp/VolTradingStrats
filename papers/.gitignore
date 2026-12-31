@@ -1,0 +1,21 @@
+/crypto_options_qf_2024/drafts/
+/crypto_options_qf_2024/private/
+/crypto_options_qf_2024/replication_code/
+/crypto_options_qf_2024/README_private.md
+
+# Only the submitted manuscript and its build inputs belong in Git.
+/crypto_options_qf_2024/paper/*
+!/crypto_options_qf_2024/paper/btc_inverse_options.tex
+!/crypto_options_qf_2024/paper/btc_inverse_options.pdf
+!/crypto_options_qf_2024/paper/references.bib
+!/crypto_options_qf_2024/paper/figures/
+/crypto_options_qf_2024/paper/figures/*
+!/crypto_options_qf_2024/paper/figures/BTC_coin_regimes.pdf
+!/crypto_options_qf_2024/paper/figures/call_overwrite.pdf
+!/crypto_options_qf_2024/paper/figures/delta_comp.pdf
+!/crypto_options_qf_2024/paper/figures/ETH_coin_regimes.pdf
+!/crypto_options_qf_2024/paper/figures/funded_put.pdf
+!/crypto_options_qf_2024/paper/figures/funding_rates.pdf
+!/crypto_options_qf_2024/paper/figures/pnl_comp.pdf
+!/crypto_options_qf_2024/paper/figures/straddle_coin.pdf
+!/crypto_options_qf_2024/paper/figures/straddle_usd.pdf
