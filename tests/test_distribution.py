@@ -1,5 +1,6 @@
 """Reject an unapproved artifact even if the package inventory otherwise matches."""
 
+import re
 import zipfile
 
 import pytest
@@ -20,11 +21,12 @@ def test_modified_code_rejected():
         verify.match({"module.py": b"changed"}, {"module.py": verify.sha(b"expected")})
 
 
-def test_metadata_held():
-    assert verify.PROJECT["version"].endswith("+private")
-    assert "Private :: Do Not Upload" in verify.PROJECT["classifiers"]
-    assert "urls" not in verify.PROJECT
-    assert verify.PROJECT["license"] == "MIT"
+def test_public_metadata() -> None:
+    project = verify.PROJECT
+    assert re.fullmatch(r"\d+\.\d+\.\d+(\.post\d+)?", project["version"])
+    assert not any(c.startswith("Private ::") for c in project["classifiers"])
+    assert set(project["urls"]) == {"Homepage", "Documentation", "Repository", "Issues", "Changelog"}
+    assert project["license"] == "MIT"
 
 
 @pytest.mark.parametrize("header", [b"", b"License-Expression: GPL-3.0-only\n",

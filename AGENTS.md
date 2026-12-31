@@ -87,7 +87,7 @@ See the [portfolio documentation standard](https://github.com/ArturSepp/ArturSep
 Maintain point-in-time selection. Replay signed allocations independently. Enforce
 the boundary between src, examples and papers. Keep all released fixtures synthetic.
 Run the local source check, offline tests, strict docs and isolated wheel checks.
-Publishing this development build is outside the scope of local verification.
+Publishing follows `RELEASING.md`.
 
 <!-- ===== SHARED AGENT CORE (consumer variant) — begin =====
      Generated from SHARED_AGENT_CORE.md in the maintainer's project knowledge. Do not hand-edit

@@ -7,8 +7,7 @@ Software citation: [CITATION.cff](https://github.com/ArturSepp/VolTradingStrats/
 
 ## Supported versions
 
-VolTradingStrats has no release yet. Security fixes land on `main`. This section changes
-with the first release.
+Security fixes land on `main` and in the latest release on PyPI.
 
 ## Reporting a vulnerability
 
