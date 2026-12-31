@@ -7,6 +7,17 @@ import pandas as pd
 
 
 class Funding(Enum):
+    """Specify which hedge exposure pays a decimal funding rate.
+
+    Attributes:
+        LEGACY: Label for OCA eight-hour funding at block start on the prior dynamic crypto
+            hedge, with no grouped accrual in missing option sessions. Omit hourly rates in
+            account replay to use this convention. Inverse replay rejects this member.
+        PRIOR: Apply the ending hour’s rate to the hedge carried into that hour. A positive
+            rate debits a long hedge.
+        TARGET: Apply the ending hour’s rate to the end target of the accruing roll. At expiry
+            that target is zero even when a new roll opens.
+    """
     # The historical provider groups 8h quotes at block start and omits missing sessions.
     LEGACY = "oca_8h_block_start_prior"
     PRIOR = "realized_1h_end_prior"

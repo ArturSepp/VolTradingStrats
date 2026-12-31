@@ -11,19 +11,17 @@ from option_chain_analytics import OptionsDataDFs, SliceColumn
 
 
 class OptionSettlementPolicy(str, Enum):
-    """Explicit option-market accounting and expiry conventions.
+    """Select the quote, multiplier and expiry rules for account replay.
 
-    ``CRYPTO_EXPIRY_MARK`` preserves VolTradingStrats' legacy inverse-option path:
-    option marks are in underlying units, a perpetual future is the hedge, and
-    the provider supplies the expiry mark. ``US_EQUITY_CASH`` treats option
-    marks as USD per share, applies the OCA contract size, hedges with shares,
-    charges no funding, and cash-settles at intrinsic value using the stock
-    close. Early exercise is outside the EOD backtest.
-
-    ``US_INDEX_OPTION_MARK`` also uses USD contract accounting, but requires
-    positions to be closed from an observed option quote before expiry. It
-    deliberately does not substitute a cash-index close for a product-specific
-    settlement value such as the VIX SOQ.
+    Attributes:
+        CRYPTO_EXPIRY_MARK: Use coin marks per underlying unit and a perpetual for dynamic
+            hedging. An ordinary close uses a current provider mark before or at expiry.
+        US_EQUITY_CASH: Use USD per share times contract size, hedge in shares when enabled and
+            charge no funding. Settle intrinsic at the first account observation at or after
+            expiry using the stock close. Early exercise is outside this model.
+        US_INDEX_OPTION_MARK: Use USD marks scaled by contract size and no hedge. Require a
+            current option quote strictly before expiry for a normal close. An index close
+            cannot replace a product-specific settlement such as the VIX SOQ.
     """
 
     CRYPTO_EXPIRY_MARK = 'crypto_expiry_mark'
@@ -32,7 +30,7 @@ class OptionSettlementPolicy(str, Enum):
 
     @property
     def uses_cash_accounting(self) -> bool:
-        """Whether option values are USD amounts scaled by contract size."""
+        """Return whether the account values options in USD with the contract multiplier."""
         return self in (
             OptionSettlementPolicy.US_EQUITY_CASH,
             OptionSettlementPolicy.US_INDEX_OPTION_MARK,
@@ -40,12 +38,12 @@ class OptionSettlementPolicy(str, Enum):
 
     @property
     def uses_contract_size(self) -> bool:
-        """Whether prices and Greeks must be multiplied by contract size."""
+        """Return whether position values and Greeks scale with contract size."""
         return self.uses_cash_accounting
 
     @property
     def uses_cash_intrinsic_settlement(self) -> bool:
-        """Whether expired positions are settled from spot intrinsic value."""
+        """Return whether the expiry payment uses intrinsic value from the stock close."""
         return self is OptionSettlementPolicy.US_EQUITY_CASH
 
 

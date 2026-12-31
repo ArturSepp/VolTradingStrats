@@ -92,15 +92,45 @@ def long_calls(
     quote_unit: str = "native",
     policy: PortfolioPolicy | None = None,
 ) -> StrategyResults:
-    """Buy one call by delta (default 0.30 within 0.20–0.40) or fixed leg1_strike.
+    """Buy one call by absolute delta or fixed strike.
 
-    Both quotes must exceed min_bid_ask. Spread bounds are inclusive.
-    Select at exit_dte < UTC calendar DTE <= max_entry_dte. For a positive
-    exit_dte, use the first observation at or below that DTE before expiry.
-    With exit_dte=0, settle at the first observation at or after expiry.
-    Without capital, report gross exit_mark / entry_mark - 1. The default
-    portfolio enters the longest tenor while flat after the NAV seed.
-    See multi_leg for study, account clock and missing-exit conventions.
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        max_entry_dte: Inclusive upper limit on entry tenor in UTC calendar days. Entry
+            requires strictly more days than ``exit_dte``.
+        exit_dte: UTC calendar days before expiry. For a positive value, try the first session
+            from midnight UTC on the due date. A missing mark or an attempt at or after expiry
+            blocks further rolls of the selected lot. Zero records settlement at the first
+            session at or after exact expiry, without an exit mark.
+        dte_interval: Positive width in UTC calendar days of the right-closed entry-tenor bins
+            used in the summary.
+        leg1_delta: Call absolute delta band as a mapping with keys ``min``, ``target`` and
+            ``max``. Default 0.20, 0.30, 0.40.
+        min_bid_ask: Strict lower bound on both bid and ask in native premium units.
+        min_spread: Inclusive minimum ask minus bid in native premium units. Both bounds allow
+            an absolute tolerance of 1e-12. Negative spreads always fail.
+        max_spread: Inclusive maximum ask minus bid in the same units. ``None`` leaves the
+            width uncapped.
+        leg1_strike: Positive fixed call strike in chain strike units, instead of a delta band.
+        capital: Positive denominator per package in native premium units. Gross mark return is
+            signed mark P&L divided by capital. Without capital, only a single call with ratio
+            +1 reports a return, relative to its entry premium.
+        quote_unit: Label for native premiums, such as USD per share or BTC per underlying
+            unit. It performs no conversion.
+        policy: After the first session, called with the UTC timestamp and current candidates
+            only when flat and at least one package is feasible. Return ``None`` to pass or
+            ``(package_id, positive_multiplier)`` to scale orders. The default picks the
+            longest complete expiry at unit scale.
+
+    Returns:
+        Call opportunities and the selected schedule. Without capital, a marked close returns
+        exit mark divided by entry mark minus one. See :func:`~vol_trading_strats.multi_leg`
+        for clock and missing-exit rules.
+
+    Raises:
+        ValueError: The strike and delta band conflict or either selector is invalid. Invalid
+            chain data or selection rules also raise this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
     """
     return multi_leg(
         data,
@@ -124,7 +154,26 @@ def short_calls(
     leg1_strike: float | None = None,
     **rules: Unpack[_Rules],
 ) -> StrategyResults:
-    """Sell one call by absolute delta (default 0.30) or fixed leg1_strike."""
+    """Sell one call by absolute delta or fixed strike.
+
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        leg1_delta: Call absolute delta band as a mapping with keys ``min``, ``target`` and
+            ``max``. Default 0.20, 0.30, 0.40.
+        leg1_strike: Positive fixed call strike in chain strike units, instead of a delta band.
+        **rules: See :func:`~vol_trading_strats.multi_leg` for ``max_entry_dte``, ``exit_dte``,
+            ``dte_interval``, ``min_bid_ask``, ``min_spread``, ``max_spread``, ``capital``,
+            ``quote_unit`` and ``policy``.
+
+    Returns:
+        Strategy results with overlapping observations, selected lots and dated signed
+        instructions.
+
+    Raises:
+        ValueError: The strike and delta band conflict or either selector is invalid. Invalid
+            chain data or selection rules also raise this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
+    """
     return multi_leg(data, legs=[_leg("C", -1, leg1_delta, leg1_strike, _SINGLE)], **rules)
 
 
@@ -135,7 +184,26 @@ def long_puts(
     leg1_strike: float | None = None,
     **rules: Unpack[_Rules],
 ) -> StrategyResults:
-    """Buy one put by absolute delta (default 0.30) or fixed leg1_strike."""
+    """Buy one put by absolute delta or fixed strike.
+
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        leg1_delta: Put absolute delta band as a mapping with keys ``min``, ``target`` and
+            ``max``. Default 0.20, 0.30, 0.40.
+        leg1_strike: Positive fixed put strike in chain strike units, instead of a delta band.
+        **rules: See :func:`~vol_trading_strats.multi_leg` for ``max_entry_dte``, ``exit_dte``,
+            ``dte_interval``, ``min_bid_ask``, ``min_spread``, ``max_spread``, ``capital``,
+            ``quote_unit`` and ``policy``.
+
+    Returns:
+        Strategy results with overlapping observations, selected lots and dated signed
+        instructions.
+
+    Raises:
+        ValueError: The strike and delta band conflict or either selector is invalid. Invalid
+            chain data or selection rules also raise this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
+    """
     return multi_leg(data, legs=[_leg("P", 1, leg1_delta, leg1_strike, _SINGLE)], **rules)
 
 
@@ -146,7 +214,26 @@ def short_puts(
     leg1_strike: float | None = None,
     **rules: Unpack[_Rules],
 ) -> StrategyResults:
-    """Sell one put by absolute delta (default 0.30) or fixed leg1_strike."""
+    """Sell one put by absolute delta or fixed strike.
+
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        leg1_delta: Put absolute delta band as a mapping with keys ``min``, ``target`` and
+            ``max``. Default 0.20, 0.30, 0.40.
+        leg1_strike: Positive fixed put strike in chain strike units, instead of a delta band.
+        **rules: See :func:`~vol_trading_strats.multi_leg` for ``max_entry_dte``, ``exit_dte``,
+            ``dte_interval``, ``min_bid_ask``, ``min_spread``, ``max_spread``, ``capital``,
+            ``quote_unit`` and ``policy``.
+
+    Returns:
+        Strategy results with overlapping observations, selected lots and dated signed
+        instructions.
+
+    Raises:
+        ValueError: The strike and delta band conflict or either selector is invalid. Invalid
+            chain data or selection rules also raise this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
+    """
     return multi_leg(data, legs=[_leg("P", -1, leg1_delta, leg1_strike, _SINGLE)], **rules)
 
 
@@ -159,14 +246,50 @@ def _straddle(size, strike):
 def long_straddles(
     data: OptionsDataDFs, *, strike: float | None = None, **rules: Unpack[_Rules]
 ) -> StrategyResults:
-    """Buy a put and a call at one jointly selected ATM strike or a specified strike."""
+    """Buy one put and one call at the same strike and expiry.
+
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        strike: Positive strike in chain units. Omit it to select a common at-the-money strike
+            for both legs.
+        **rules: See :func:`~vol_trading_strats.multi_leg` for ``max_entry_dte``, ``exit_dte``,
+            ``dte_interval``, ``min_bid_ask``, ``min_spread``, ``max_spread``, ``capital``,
+            ``quote_unit`` and ``policy``.
+
+    Returns:
+        Strategy results with overlapping observations, selected lots and dated signed
+        instructions.
+
+    Raises:
+        ValueError: The specified strike is nonpositive or nonfinite. Invalid chain data or
+            selection rules also raise this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
+    """
     return multi_leg(data, legs=_straddle(1, strike), **rules)
 
 
 def short_straddles(
     data: OptionsDataDFs, *, strike: float | None = None, **rules: Unpack[_Rules]
 ) -> StrategyResults:
-    """Sell a put and a call at one jointly selected ATM strike or a specified strike."""
+    """Sell one put and one call at the same strike and expiry.
+
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        strike: Positive strike in chain units. Omit it to select a common at-the-money strike
+            for both legs.
+        **rules: See :func:`~vol_trading_strats.multi_leg` for ``max_entry_dte``, ``exit_dte``,
+            ``dte_interval``, ``min_bid_ask``, ``min_spread``, ``max_spread``, ``capital``,
+            ``quote_unit`` and ``policy``.
+
+    Returns:
+        Strategy results with overlapping observations, selected lots and dated signed
+        instructions.
+
+    Raises:
+        ValueError: The specified strike is nonpositive or nonfinite. Invalid chain data or
+            selection rules also raise this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
+    """
     return multi_leg(data, legs=_straddle(-1, strike), **rules)
 
 
@@ -181,7 +304,27 @@ def long_strangles(
     leg2_delta: _Band | None = None,
     **rules: Unpack[_Rules],
 ) -> StrategyResults:
-    """Buy a lower-strike put then a higher-strike call, each 25 delta by default."""
+    """Buy a lower-strike put and a higher-strike call at one expiry.
+
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        leg1_delta: Put absolute delta band as a mapping with keys ``min``, ``target`` and
+            ``max``. Default 0.20, 0.25, 0.30.
+        leg2_delta: Call absolute delta band as a mapping with keys ``min``, ``target`` and
+            ``max``. Default 0.20, 0.25, 0.30.
+        **rules: See :func:`~vol_trading_strats.multi_leg` for ``max_entry_dte``, ``exit_dte``,
+            ``dte_interval``, ``min_bid_ask``, ``min_spread``, ``max_spread``, ``capital``,
+            ``quote_unit`` and ``policy``.
+
+    Returns:
+        Strategy results with overlapping observations, selected lots and dated signed
+        instructions.
+
+    Raises:
+        ValueError: A delta band is invalid. Invalid chain data or selection rules also raise
+            this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
+    """
     return multi_leg(data, legs=_strangle(1, leg1_delta, leg2_delta), **rules)
 
 
@@ -192,7 +335,27 @@ def short_strangles(
     leg2_delta: _Band | None = None,
     **rules: Unpack[_Rules],
 ) -> StrategyResults:
-    """Sell a lower-strike put then a higher-strike call, each 25 delta by default."""
+    """Sell a lower-strike put and a higher-strike call at one expiry.
+
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        leg1_delta: Put absolute delta band as a mapping with keys ``min``, ``target`` and
+            ``max``. Default 0.20, 0.25, 0.30.
+        leg2_delta: Call absolute delta band as a mapping with keys ``min``, ``target`` and
+            ``max``. Default 0.20, 0.25, 0.30.
+        **rules: See :func:`~vol_trading_strats.multi_leg` for ``max_entry_dte``, ``exit_dte``,
+            ``dte_interval``, ``min_bid_ask``, ``min_spread``, ``max_spread``, ``capital``,
+            ``quote_unit`` and ``policy``.
+
+    Returns:
+        Strategy results with overlapping observations, selected lots and dated signed
+        instructions.
+
+    Raises:
+        ValueError: A delta band is invalid. Invalid chain data or selection rules also raise
+            this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
+    """
     return multi_leg(data, legs=_strangle(-1, leg1_delta, leg2_delta), **rules)
 
 
@@ -220,9 +383,34 @@ def call_spreads(
     width: float | None = None,
     **rules: Unpack[_Rules],
 ) -> StrategyResults:
-    """Lower then higher call. Default +50D/-25D vertical. Use ratios=(1, -2)
-    for a ratio spread, or direction="short" to reverse the 1x1 vertical.
-    A positive width fixes the higher strike relative to the lower one.
+    """Build a call vertical in ascending strike order.
+
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        direction: Direction of the lower-strike call. The default buys it and sells the other
+            leg one for one. Use ``short`` to reverse both signs.
+        ratios: Two nonzero weights of opposite sign in declared order, such as ``(1, -2)``.
+            Positive buys and negative sells. Omit direction when supplying weights.
+        leg1_delta: First call absolute delta band as a mapping with keys ``min``, ``target``
+            and ``max``. Default 0.40, 0.50, 0.60.
+        leg2_delta: Second call absolute delta band as a mapping with keys ``min``, ``target``
+            and ``max``. Default 0.20, 0.25, 0.30.
+        leg1_strike: Positive fixed strike for the first call in chain strike units. Omit its
+            delta band.
+        width: Positive distance in strike units above the first strike. Supply it instead of
+            the second delta band.
+        **rules: See :func:`~vol_trading_strats.multi_leg` for ``max_entry_dte``, ``exit_dte``,
+            ``dte_interval``, ``min_bid_ask``, ``min_spread``, ``max_spread``, ``capital``,
+            ``quote_unit`` and ``policy``.
+
+    Returns:
+        Strategy results with overlapping observations, selected lots and dated signed
+        instructions.
+
+    Raises:
+        ValueError: The direction, weights, strikes or selectors conflict. Invalid chain data
+            or selection rules also raise this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
     """
     legs = _spread("C", direction, ratios, leg1_delta, leg2_delta, leg1_strike, width)
     return multi_leg(data, legs=legs, strike_order="ascending", **rules)
@@ -239,8 +427,34 @@ def put_spreads(
     width: float | None = None,
     **rules: Unpack[_Rules],
 ) -> StrategyResults:
-    """Higher then lower put. Default +50D/-25D vertical. Signed ratios follow
-    this order. A positive width fixes the lower strike below the first.
+    """Build a put vertical in descending strike order.
+
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        direction: Direction of the higher-strike put. The default buys it and sells the other
+            leg one for one. Use ``short`` to reverse both signs.
+        ratios: Two nonzero weights of opposite sign in declared order, such as ``(1, -2)``.
+            Positive buys and negative sells. Omit direction when supplying weights.
+        leg1_delta: First put absolute delta band as a mapping with keys ``min``, ``target``
+            and ``max``. Default 0.40, 0.50, 0.60.
+        leg2_delta: Second put absolute delta band as a mapping with keys ``min``, ``target``
+            and ``max``. Default 0.20, 0.25, 0.30.
+        leg1_strike: Positive fixed strike for the first put in chain strike units. Omit its
+            delta band.
+        width: Positive distance in strike units below the first strike. Supply it instead of
+            the second delta band.
+        **rules: See :func:`~vol_trading_strats.multi_leg` for ``max_entry_dte``, ``exit_dte``,
+            ``dte_interval``, ``min_bid_ask``, ``min_spread``, ``max_spread``, ``capital``,
+            ``quote_unit`` and ``policy``.
+
+    Returns:
+        Strategy results with overlapping observations, selected lots and dated signed
+        instructions.
+
+    Raises:
+        ValueError: The direction, weights, strikes or selectors conflict. Invalid chain data
+            or selection rules also raise this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
     """
     legs = _spread("P", direction, ratios, leg1_delta, leg2_delta, leg1_strike, width)
     return multi_leg(data, legs=legs, strike_order="descending", **rules)
@@ -255,7 +469,31 @@ def risk_reversals(
     ratios: tuple[float, float] | None = None,
     **rules: Unpack[_Rules],
 ) -> StrategyResults:
-    """Call first, put second. Default buy a 25D call and sell a 25D put."""
+    """Buy a higher-strike call and sell a lower-strike put by default.
+
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        leg1_delta: Call absolute delta band as a mapping with keys ``min``, ``target`` and
+            ``max``. Default 0.20, 0.25, 0.30.
+        leg2_delta: Put absolute delta band as a mapping with keys ``min``, ``target`` and
+            ``max``. Default 0.20, 0.25, 0.30.
+        direction: Direction of the call. The default buys it and sells the other leg one for
+            one. Use ``short`` to reverse both signs.
+        ratios: Two nonzero weights of opposite sign in declared order, such as ``(1, -2)``.
+            Positive buys and negative sells. Omit direction when supplying weights.
+        **rules: See :func:`~vol_trading_strats.multi_leg` for ``max_entry_dte``, ``exit_dte``,
+            ``dte_interval``, ``min_bid_ask``, ``min_spread``, ``max_spread``, ``capital``,
+            ``quote_unit`` and ``policy``.
+
+    Returns:
+        Strategy results with overlapping observations, selected lots and dated signed
+        instructions.
+
+    Raises:
+        ValueError: A delta band, direction or ratio pair is invalid. Invalid chain data or
+            selection rules also raise this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
+    """
     a, b = _opposite(direction, ratios)
     legs = [_leg("C", a, leg1_delta, None, _WING), _leg("P", b, leg2_delta, None, _WING)]
     return multi_leg(data, legs=legs, **rules)
@@ -270,8 +508,27 @@ def butterflies(
     direction: _Direction = "long",
     **rules: Unpack[_Rules],
 ) -> StrategyResults:
-    """Equal-width three-strike butterfly. Long means +1, -2, +1 in ascending
-    strike order. The QF paper's four-leg volatility butterfly stays in its adapter.
+    """Build a symmetric three-strike butterfly with calls or puts.
+
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        body_strike: Middle exercise price in chain strike units. It must exceed the width.
+        width: Positive distance from the body to each wing in strike units.
+        right: Use ``C`` for three calls or ``P`` for three puts.
+        direction: In increasing strike order, ``long`` uses +1, −2, +1 and ``short`` reverses
+            all signs.
+        **rules: See :func:`~vol_trading_strats.multi_leg` for ``max_entry_dte``, ``exit_dte``,
+            ``dte_interval``, ``min_bid_ask``, ``min_spread``, ``max_spread``, ``capital``,
+            ``quote_unit`` and ``policy``.
+
+    Returns:
+        Three-leg strategy results. Use :func:`~vol_trading_strats.multi_leg` for the four-leg
+        volatility butterfly.
+
+    Raises:
+        ValueError: The strikes, width, right or direction are invalid. Invalid chain data or
+            selection rules also raise this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
     """
     body = _positive(body_strike, "body_strike")
     step = _positive(width, "width")
@@ -298,9 +555,40 @@ def iron_condors(
     call_width: float | None = None,
     **rules: Unpack[_Rules],
 ) -> StrategyResults:
-    """Short by default. Buy the outer 10D options and sell the inner 25D
-    options, ordered P/P/C/C by ascending strike. Alternatively specify
-    both inner strikes and both positive wing widths in strike units.
+    """Combine two puts and two calls in ascending strike order.
+
+    Args:
+        data: Prepared OCA chain observations on a time-zone-aware clock.
+        direction: The default ``short`` buys the outer wings and sells the inner options (+1,
+            −1, −1, +1). ``long`` reverses the signs.
+        leg1_delta: Outer put absolute delta band as a mapping with keys ``min``, ``target``
+            and ``max``. Default 0.05, 0.10, 0.15.
+        leg2_delta: Inner put absolute delta band as a mapping with keys ``min``, ``target``
+            and ``max``. Default 0.20, 0.25, 0.30.
+        leg3_delta: Inner call absolute delta band as a mapping with keys ``min``, ``target``
+            and ``max``. Default 0.20, 0.25, 0.30.
+        leg4_delta: Outer call absolute delta band as a mapping with keys ``min``, ``target``
+            and ``max``. Default 0.05, 0.10, 0.15.
+        put_strike: Fixed inner put strike in chain units. Supply both inner strikes and both
+            widths together without delta bands.
+        call_strike: Fixed inner call strike above the inner put in chain units.
+        put_width: Positive distance in strike units from the inner put down to a positive
+            outer strike.
+        call_width: Positive distance in strike units from the inner call up to the outer
+            strike.
+        **rules: See :func:`~vol_trading_strats.multi_leg` for ``max_entry_dte``, ``exit_dte``,
+            ``dte_interval``, ``min_bid_ask``, ``min_spread``, ``max_spread``, ``capital``,
+            ``quote_unit`` and ``policy``.
+
+    Returns:
+        Strategy results with overlapping observations, selected lots and dated signed
+        instructions.
+
+    Raises:
+        ValueError: The fixed strikes and widths are incomplete or mixed with bands, or the
+            direction, strike order or selectors are invalid. Invalid chain data or selection
+            rules also raise this error.
+        TypeError: The policy is not callable or a keyword is unsupported.
     """
     side = _side(direction)
     deltas = (leg1_delta, leg2_delta, leg3_delta, leg4_delta)

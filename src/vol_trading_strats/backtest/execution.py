@@ -8,6 +8,13 @@ import numpy as np
 
 
 class Price(Enum):
+    """Choose the inverse option price used for execution or the premium fee base.
+
+    Attributes:
+        MARK: Use the supplied mark in coin per underlying unit.
+        MID: Use the arithmetic mean of bid and ask in coin per underlying unit.
+        SIDE: Cross at the ask for a positive net size and the bid otherwise.
+    """
     MARK = "mark"
     MID = "quoted_midpoint"
     SIDE = "cross_spread"
@@ -15,13 +22,25 @@ class Price(Enum):
 
 @dataclass(frozen=True)
 class Costs:
-    """Inverse execution and fees in coin per unit of underlying.
+    """Price inverse trades and compute charges in coin.
 
-    Entry costs per net unit are premium_rate times the fee-base price P,
-    plus underlying_rate. Delivery costs apply only to positive intrinsic I.
-    If supplied, premium_cap limits the latter two rates to fractions of P
-    and I respectively. The proportional premium charge remains uncapped.
-    Hedge fees are a fraction of absolute perpetual turnover.
+    For fee-base price ``P``, the charge per net entry unit is the premium rate times ``P``
+    plus the underlying rate, capped when configured. Fees enter the inverse ledger as
+    nonpositive flows.
+
+    Attributes:
+        fill: Option entry price rule, applied after netting orders by contract.
+        fee_base: Independent price rule for the premium charge and the entry cap.
+        premium_rate: Nonnegative fraction of the fee-base premium charged per net unit,
+            uncapped.
+        hedge_rate: Nonnegative fraction of absolute perpetual turnover charged in coin.
+        underlying_rate: Flat entry charge per net underlying unit, expressed as a coin
+            fraction. For example, 0.00035 is 3.5 bp.
+        delivery_rate: Flat coin fraction per net unit at expiry, charged only on positive
+            intrinsic value.
+        premium_cap: Optional fraction in (0, 1]. Cap the flat entry charge at this fraction of
+            the fee-base price and delivery at this fraction of coin intrinsic. ``None``
+            disables both caps.
     """
 
     fill: Price
@@ -61,7 +80,9 @@ class Costs:
         return np.where(intrinsic > 0, -np.abs(size) * rate, 0.0)
 
     def option(self, size, mark, bid=None, ask=None):
-        """Return execution price and signed fee for each net contract order."""
+        """Return the fill in coin per unit and the signed entry fee in coin for each net
+        order. Midpoint and side rules require a valid two-sided quote.
+        """
 
         def quote(rule):
             if rule == Price.MARK:
@@ -85,5 +106,7 @@ class Costs:
         return quote(self.fill), fee
 
     def perpetual(self, trade, mark, fill):
-        """Signed inverse price improvement and separate hedge fee in coin."""
+        """Return price improvement on a signed hedge trade and the nonpositive fee on its
+        absolute size, both in coin.
+        """
         return trade * (mark / fill - 1), -np.abs(trade) * self.hedge_rate

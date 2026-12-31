@@ -33,29 +33,58 @@ def backtest_account_portfolio(
     historical: bool = False,
     exact_hourly_end: bool | None = None,
 ) -> ReportData:
-    """Replay any dated SS instructions on a prepared OCA panel.
+    """Replay dated whole-lot decisions on prepared OCA observations.
 
-    Specify the settlement policy and QIS clock explicitly. A business-day
-    close at 23 UTC uses account_portfolio_event_freq="B", hour_offset=23.
-    The first observation seeds NAV. Supply time_period to override the
-    data bounds. Hourly replays stop at the exact end by default.
+    Scheduled quote closes use the mark. For contiguous hourly books with end-target funding
+    use :func:`~vol_trading_strats.backtest_inverse`.
 
-    Mark new positions at entry, with the configured side and premium charge.
-    Quote closes use the current mark. Equity expiry uses intrinsic value.
-    historical=True reproduces the old deferral of entry P&L until the next
-    valuation. Both modes reconcile cash and NAV in the deposit currency.
+    Args:
+        data: Prepared chain and underlying observations. Crypto hedges use the perpetual.
+            Cash-market positions use the contract multiplier.
+        model_portfolio: Dated instructions with signed allocations relative to the sizing
+            base. Closes preserve the original allocation and precede additions.
+        account_specs: Deposit currency, sizing, option fills, fees and hedge settings. All
+            openings at a timestamp use the same pre-entry sizing snapshot.
+        settlement_policy: Use current provider marks for crypto or a pre-expiry option quote
+            for a US index. Stock options settle at intrinsic value from current spot at the
+            first account observation at or after expiry.
+        account_portfolio_event_freq: QIS account frequency. For example, use ``B`` with hour
+            offset 23 for business days at 23:00 UTC. The first observation seeds NAV.
+        hour_offset: Optional UTC hour from 0 to 23 for the observation schedule.
+        time_period: Optional clock bounds. The default uses the start and end of the data.
+        strategy_id: Strategy label carried into the account report.
+        description: Description stored alongside the account settings.
+        record_account_portfolio_history_log: Save detailed add, hold and close snapshots. The
+            executed model log remains available when this is false.
+        realized_funding: Decimal rates on the exact hourly clock including a seed. Apply each
+            ending-hour rate to the prior dynamic crypto hedge, even across option gaps.
+            Positive rates debit longs. Omit for grouped OCA rates.
+        use_forward_delta: Convert crypto option delta to USD at each dated forward instead of
+            the perpetual mark. In both cases divide the negative USD delta by the perpetual
+            price to compute the hedge target.
+        max_stale_option_sessions: Maximum subsequent nonempty option sessions for carrying an
+            earlier held-contract mark when its quote is absent. Zero disables this fallback.
+            Quote fills still need current observations.
+        risk_policy: Optional equity stop in deposit currency. A stop closes live lots at
+            current marks or configured sides with the premium fee, flattens the hedge and
+            blocks future openings. Omit in historical mode.
+        historical: Defer entry P&L to the next valuation and exclude ending-interval funding
+            from opening sizes. Current replay marks entries immediately and includes that
+            accrual in NAV sizing.
+        exact_hourly_end: For frequency ``h``, trim observations after the requested end. The
+            default trims in current mode and keeps the QIS schedule in historical mode.
 
-    Dynamic crypto hedges use the perpetual price for delta conversion unless
-    use_forward_delta=True. Supply decimal realized_funding for prior-hedge
-    accrual each hour, including option gaps. Omission retains grouped OCA rates.
-    Use backtest_inverse for contiguous hourly books with end-target funding.
+    Returns:
+        A report with signed executed contract quantities, P&L views in coin and USD, and a
+        reconciled ledger in deposit currency. With a stop policy, inspect the risk log and
+        rejected events.
 
-    risk_policy=None disables stops. AccountRiskPolicy(equity_stop=0.10)
-    liquidates on a 10% drawdown from the prior peak closing NAV. Live lots
-    use current marks or the configured closing side and pay the premium fee.
-    The hedge is unwound and entries stay blocked through the end. Scheduled
-    settlements keep their normal treatment. See risk_log and rejected_events.
-    Historical replay must run without a risk policy.
+    Raises:
+        ModelPortfolioError: A lot, quote, settlement or forced exit is invalid.
+        TypeError: The account, model, risk policy or a boolean flag has the wrong type.
+        ValueError: The clock, account settings, market data or funding are incompatible.
+        NotImplementedError: The requested hedge mode is unsupported.
+        ArithmeticError: An account balance or risk check fails.
     """
     from .backtest_account_portfolio import backtest_account_portfolio as replay
 

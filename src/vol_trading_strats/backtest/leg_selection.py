@@ -21,13 +21,24 @@ def number(value: float, name: str) -> float:
 
 @dataclass(frozen=True)
 class Leg:
-    """One signed option leg with exactly one selector.
+    """Specify one signed option leg with exactly one strike selector.
 
-    Use delta={"min": ..., "target": ..., "max": ...} in absolute units,
-    atm=True, strike=K or anchor=N. An anchor is the one-based ordinal of
-    an earlier leg. Its strike plus offset (in strike units) must be quoted.
-    A zero offset deliberately shares the anchor strike. For equal rights it
-    repeats the same ticker as a separate lot. ATM calls and puts share K.
+    Attributes:
+        right: Option right, either ``C`` for a call or ``P`` for a put.
+        ratio: Finite, nonzero weight per package. Positive buys the option and negative sells
+            it. Account sizing converts this weight to contracts.
+        delta: Absolute delta band with keys ``min``, ``target`` and ``max`` in increasing
+            order with ties allowed, all in [0, 1]. A put quote contributes its negated signed
+            delta.
+        atm: Target the nearest feasible strike at the observation and expiry. Take the median
+            positive finite value in the first usable field among ``forward_price``,
+            ``underlying_price``, ``index_price`` and ``spot_price``, then fall back to the
+            current spot close. An ATM put and call share a strike.
+        strike: Fixed positive exercise price in the chain’s strike units.
+        anchor: One-based index of an earlier leg whose selected strike sets this leg’s
+            reference.
+        offset: Signed difference from the anchor in strike units. Zero shares its strike and,
+            for the same right, repeats its ticker as a separate lot.
     """
 
     right: Literal["C", "P"]

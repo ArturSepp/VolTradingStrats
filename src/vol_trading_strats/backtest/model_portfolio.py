@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from .settlement import OptionSettlementPolicy
 
 
+#: Required model columns in projection order. Each whole-lot close repeats the opening signed allocation at its own event time.
 MODEL_PORTFOLIO_COLUMNS = ("timestamp", "log_type_model", "trade_id", "contract", "allocated_size")
 _PACKAGE = ("package_id", "leg_id", "roll_id")
 _AUDIT = ("reason", "reason_code", "source_timestamp", "quote_time")
@@ -280,11 +281,26 @@ def validate_model_portfolio(
     account_clock: pd.DatetimeIndex,
     settlement_policy: OptionSettlementPolicy,
 ) -> pd.DataFrame:
-    """Return a UTC copy of actionable rows or reject the batch before any fills.
+    """Validate dated instructions and quotes before any account fills.
 
-    The account clock includes its opening NAV observation. Each add creates
-    a distinct lot. A close repeats its identifiers and full signed allocation.
-    Holds are ignored. At the same timestamp all closes precede all additions.
+    Args:
+        model_portfolio: Chronological lots with time-zone-aware timestamps. Each add must
+            supply a new trade ID. A close repeats the identifiers and full signed allocation.
+            Hold rows are ignored.
+        data: Prepared OCA observations for each actionable contract. Quote closes need a
+            current mark. Equity expiry needs the current spot close.
+        account_clock: Unique increasing observation times with a time zone. The first
+            observation seeds NAV and cannot carry an order.
+        settlement_policy: Market rule for quote availability, contract size and the time of
+            settlement.
+
+    Returns:
+        A UTC copy of actionable rows with closes before additions at equal times.
+
+    Raises:
+        TypeError: The model is not a DataFrame.
+        ModelPortfolioError: The clock, instructions, settlement rule or required observations
+            fail validation. Inspect ``rejections`` for the affected rows.
     """
     log, clock = validate_instructions(model_portfolio, account_clock, settlement_policy)
     try:

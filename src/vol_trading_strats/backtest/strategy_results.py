@@ -11,25 +11,21 @@ from .model_portfolio import MODEL_PORTFOLIO_COLUMNS
 
 @dataclass(frozen=True)
 class StrategyResults:
-    """Five views shared by strategy selectors.
+    """Keep overlapping research opportunities separate from selected positions.
 
-    * summary groups overlapping opportunities by entry DTE. Mean and median
-      gross mark returns use observed returns only. Settled packages count
-      as closed without a mark return. Unresolved counts distinguish open
-      trades from missing scheduled exits.
-    * opportunities has one row per decision and expiry package. package_id is
-      stable across changes in future data. selected determines the portfolio.
-    * portfolio_options expands each selected package into its legs, including
-      contract, strike, expiry, target_delta, realised delta, signed ratio and
-      the observed package outcome.
-    * contracts retains ticker repetitions in opening and declared leg order.
-    * model_portfolio projects only dated instructions known at each event.
+    Use the portfolio, contract and model views for the selected schedule. The study excludes
+    account sizing, trading costs and hedge P&L.
 
-    Single-leg selectors store leg fields inline. For multiple legs, supply
-    leg_details keyed by package_id in declared leg order with distinct leg_id
-    values. The optional rejections table records decision times, expiries
-    and reasons for incomplete packages. No account sizing, execution costs
-    or hedges enter these views.
+    Attributes:
+        summary: Overlapping opportunity counts by entry tenor in UTC days. Mean and median use
+            available gross mark returns. Settled packages count as closed even without a mark
+            return. Open packages and missing exits are counted separately.
+        opportunities: One row per observation and feasible expiry, including selection, signed
+            value in native premium units and later outcomes. The package ID uses entry
+            information only. Single-leg rows include their leg fields.
+        leg_details: For multi-leg packages, one row per distinct leg ID in declaration order,
+            keyed by package ID. Target deltas are absolute and observed deltas are signed.
+        rejections: UTC decision time, expiry and reason for each incomplete package.
     """
 
     summary: pd.DataFrame
@@ -39,7 +35,9 @@ class StrategyResults:
 
     @property
     def portfolio_options(self) -> pd.DataFrame:
-        """Selected legs in order of opening, with the package outcome for research."""
+        """Return selected legs in opening and declaration order with signed ratios, strikes,
+        tickers and subsequent package outcomes.
+        """
         chosen = self.opportunities.loc[self.opportunities["selected"]].copy()
         chosen = chosen.sort_values("entry_time", kind="stable")
         rolls = range(1, len(chosen) + 1)
@@ -74,12 +72,14 @@ class StrategyResults:
 
     @property
     def contracts(self) -> list[str]:
-        """Selected tickers in opening and declared leg order, including repeats."""
+        """Return selected tickers in opening and declared leg order, including repeats."""
         return self.portfolio_options.contract.tolist()
 
     @property
     def model_portfolio(self) -> pd.DataFrame:
-        """Replay instructions only. An unavailable scheduled exit blocks replay."""
+        """Return dated whole-lot instructions with signed ratio times allocation, closing
+        before adding at a tie. A missing scheduled exit blocks projection.
+        """
         positions = self.portfolio_options
         metadata = [] if self.leg_details is None else ["package_id", "leg_id", "roll_id"]
         rows = []
