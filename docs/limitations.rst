@@ -1,7 +1,10 @@
 Limitations
 ===========
 
-Author `Artur Sepp <https://github.com/ArturSepp>`_ · :download:`Repository guide <../README.md>` · :download:`CITATION.cff <../CITATION.cff>`
+*Author:* `Artur Sepp <https://github.com/ArturSepp>`__ / *First recorded:* `2026-12-27 <https://github.com/ArturSepp/VolTradingStrats/commit/08e8b7243ca2f7f9d21df57c1613166ef42cf361>`__
+
+Implemented in `VolTradingStrats <https://github.com/ArturSepp/VolTradingStrats>`__.
+Software citation: `CITATION.cff <https://github.com/ArturSepp/VolTradingStrats/blob/main/CITATION.cff>`__.
 
 This preview is tested on Python 3.12 and installs on 3.12 or later. Local verification covers Windows. The examples are deterministic teaching cases. Overlapping opportunities are dependent, so a grouped mean cannot be read as an investable path.
 

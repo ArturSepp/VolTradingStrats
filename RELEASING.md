@@ -1,6 +1,9 @@
 # Release checks
 
-*Author [Artur Sepp](https://github.com/ArturSepp) · [Repository guide](README.md) · [CITATION.cff](CITATION.cff)*
+*Author: [Artur Sepp](https://github.com/ArturSepp) / First recorded: [2026-12-27](https://github.com/ArturSepp/VolTradingStrats/commit/08e8b7243ca2f7f9d21df57c1613166ef42cf361)*
+
+Implemented in [VolTradingStrats](https://github.com/ArturSepp/VolTradingStrats).
+Software citation: [CITATION.cff](https://github.com/ArturSepp/VolTradingStrats/blob/main/CITATION.cff).
 
 This development version is for local testing. Verify the MIT licence for the original work, the contributor credits and third-party notices. Publication requires separate approval of the exact source revision, file list, destination and distribution hashes.
 
