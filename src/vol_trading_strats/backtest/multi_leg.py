@@ -230,29 +230,51 @@ def multi_leg(
     quote_unit: str = "native",
     policy: PortfolioPolicy | None = None,
 ) -> StrategyResults:
-    """Study complete same-expiry packages and produce dated SS instructions.
+    """Select complete packages at one expiry and project dated model instructions.
 
-    Each leg selects by absolute delta band, ATM, fixed strike or anchor plus
-    offset. Independent puts must be below calls. Within each right, declare
-    increasing strikes or select descending order. Explicit links can share K.
-    Incomplete structures are recorded in results.rejections. No leg is netted.
+    At each observation, rank feasible packages within each eligible expiry by target distances
+    in leg order, then by total spread and ticker tuple. Close due packages before considering
+    a replacement. The policy sees entry fields only. A missing scheduled exit for a selected
+    lot prevents model projection.
 
-    Entry DTE is a UTC calendar difference in (exit_dte, max_entry_dte].
-    Both quotes must exceed min_bid_ask. Spread bounds are inclusive. All
-    price filters and signed package values are in native premium units,
-    e.g. USD per share or BTC per unit. quote_unit labels, never converts.
-    Supply positive capital in those units for P&L / capital per package.
-    Without it only a unit long call reports a gross premium return.
+    Args:
+        data: Prepared OCA observations for one underlying. The time-zone-aware chain clock
+            supplies decision times. Spot close at that time is the last ATM fallback.
+        legs: Legs in declaration order. Independent puts strike below calls. Explicit links
+            can share strikes. Repeated tickers remain separate lots.
+        max_entry_dte: Inclusive upper limit on entry tenor in UTC calendar days. Entry
+            requires strictly more days than ``exit_dte``.
+        exit_dte: UTC calendar days before expiry. For a positive value, try the first session
+            from midnight UTC on the due date. A missing mark or an attempt at or after expiry
+            blocks further rolls of the selected lot. Zero records settlement at the first
+            session at or after exact expiry, without an exit mark.
+        dte_interval: Positive width in UTC calendar days of the right-closed entry-tenor bins
+            used in the summary.
+        min_bid_ask: Strict lower bound on both bid and ask in native premium units.
+        min_spread: Inclusive minimum ask minus bid in native premium units. Both bounds allow
+            an absolute tolerance of 1e-12. Negative spreads always fail.
+        max_spread: Inclusive maximum ask minus bid in the same units. ``None`` leaves the
+            width uncapped.
+        strike_order: Ascending or descending strike order within each right, subject to
+            shared-strike links.
+        capital: Positive denominator per package in native premium units. Gross mark return is
+            signed mark P&L divided by capital. Without capital, only a single call with ratio
+            +1 reports a return, relative to its entry premium.
+        quote_unit: Label for native premiums, such as USD per share or BTC per underlying
+            unit. It performs no conversion.
+        policy: After the first session, called with the UTC timestamp and current candidates
+            only when flat and at least one package is feasible. Return ``None`` to pass or
+            ``(package_id, positive_multiplier)`` to scale orders. The default picks the
+            longest complete expiry at unit scale.
 
-    The default selects the longest complete expiry while flat, after the
-    first NAV observation. To override the schedule, signal or size, pass
-    policy(timestamp, candidates) returning None or (package_id, multiplier).
-    It sees only today's entry fields while flat. Multipliers scale orders,
-    leaving independent research values per package. A due package closes
-    before a new entry. An unobserved future exit leaves a position open.
-    With exit_dte=0 the first session at or after the exact expiry records
-    settlement without valuing it. At positive exit DTE a missing scheduled
-    mark blocks further rolls and model replay.
+    Returns:
+        Overlapping opportunities, selected legs, rejections and a model log. Package values
+        use signed ratios before policy scaling, fees and hedging. A lot stays open if the data
+        end before its exit session.
+
+    Raises:
+        TypeError: A leg has the wrong type or the policy is not callable.
+        ValueError: The chain, filters, strike constraints or policy decision are invalid.
     """
     specs = compile_legs(legs, strike_order)
     for name, value in (("max_entry_dte", max_entry_dte), ("dte_interval", dte_interval)):

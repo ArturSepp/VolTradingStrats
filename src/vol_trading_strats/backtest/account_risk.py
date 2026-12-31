@@ -15,12 +15,22 @@ from .model_portfolio import ModelPortfolioError, check_quote_times
 
 @dataclass(frozen=True, kw_only=True)
 class AccountRiskPolicy:
-    """Stop on a fractional loss in deposit currency, e.g. equity_stop=0.10.
+    """Stop trading at an inclusive loss threshold in deposit currency.
 
-    Use the highest prior closing NAV (including the seed) or initial deposit.
-    Test the inclusive floor after marks and accruals, before new orders.
-    Liquidate live options on the current quote, flatten the hedge and stay
-    flat for the rest of this replay. Venue margin is intentionally unsupported.
+    Test marked equity after accruals, before new orders. Reject a batch whose projected equity
+    reaches or falls below the floor. A marked-equity or hedge-cost stop closes live options
+    using current quotes, unwinds the hedge and blocks reentry.
+
+    Attributes:
+        equity_stop: Required fraction strictly between zero and one. For example, 0.10 sets
+            the NAV floor at 90% of the reference.
+        reference: Use ``high_water_mark`` for the highest prior closing NAV including the seed
+            or ``initial_deposit`` for a fixed base.
+        reentry: Only ``never`` is supported. After a stop no further options open and the
+            hedge stays flat. Any directly invested coin remains.
+        venue_margin: Reserved for venue margin. Must be ``None``.
+        initial_margin: Unsupported initial margin. Must be ``None``.
+        maintenance_margin: Unsupported maintenance margin. Must be ``None``.
     """
 
     equity_stop: float | None = None

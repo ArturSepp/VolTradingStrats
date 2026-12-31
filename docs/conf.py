@@ -17,3 +17,23 @@ linkcheck_ignore = [
     r"^https://support\.deribit\.com/hc/en-us/articles/25944746248989-Fees$",
     r"^https://support\.deribit\.com/hc/en-us/articles/31424939096093-Inverse-Options$",
 ]
+
+extensions = ["sphinx.ext.autodoc", "sphinx.ext.napoleon"]
+autodoc_member_order = "bysource"
+autodoc_typehints_format = "short"
+napoleon_use_ivar = True
+
+
+def _tuple_docs(app, what, name, obj, options, lines):
+    """Read the #: comments where the two re-exported tuples are defined."""
+    from sphinx.pycode import ModuleAnalyzer
+
+    modules = {"FLOWS": "inverse", "MODEL_PORTFOLIO_COLUMNS": "model_portfolio"}
+    symbol = name.rsplit(".", 1)[-1]
+    if what == "data" and symbol in modules:
+        module = f"vol_trading_strats.backtest.{modules[symbol]}"
+        lines[:] = ModuleAnalyzer.for_module(module).find_attr_docs()["", symbol]
+
+
+def setup(app):
+    app.connect("autodoc-process-docstring", _tuple_docs)

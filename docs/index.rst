@@ -1,7 +1,10 @@
 VolTradingStrats
 ================
 
-Author `Artur Sepp <https://github.com/ArturSepp>`_ · :download:`Repository guide <../README.md>` · :download:`CITATION.cff <../CITATION.cff>`
+*Author:* `Artur Sepp <https://github.com/ArturSepp>`__ / *First recorded:* `2026-12-27 <https://github.com/ArturSepp/VolTradingStrats/commit/08e8b7243ca2f7f9d21df57c1613166ef42cf361>`__
+
+Implemented in `VolTradingStrats <https://github.com/ArturSepp/VolTradingStrats>`__.
+Software citation: `CITATION.cff <https://github.com/ArturSepp/VolTradingStrats/blob/main/CITATION.cff>`__.
 
 **GitHub source preview for Python 3.12.** In a Python 3.12 environment, install from GitHub with ``python -m pip install "git+https://github.com/ArturSepp/VolTradingStrats"`` or run ``python -m pip install .`` from the repository root. The package is unavailable on PyPI.
 

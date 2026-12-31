@@ -5,7 +5,7 @@ import sys
 from xml.etree import ElementTree
 
 suites = {
-    "engine": (367, "b1b2c923397746fe72b4e19381fd7a05e901a9ad746e352ebbb2c73e99cd0a0a"),
+    "engine": (368, "7fd961c2db4b4c5c9fa91de3397c555c033f2e79875094956b5c45aa783293a4"),
     "paper": (105, "d22ad77e09920fbad0017b69bfa8ee506446e2c9dabf58542c5237f6e193e22e"),
 }
 suite = sys.argv[2] if len(sys.argv) > 2 else "engine"

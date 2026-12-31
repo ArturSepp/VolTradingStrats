@@ -16,11 +16,27 @@ from .execution import Costs
 from .funding import Funding, funding_pnl, hourly_rates
 from .model_portfolio import ModelPortfolioError, _check_lots, _normalise, _utc, check_quote_times
 
+#: Seven signed changes in account equity, in coin or USD. Positive flows increase NAV and charges reduce it.
 FLOWS = ("option", "entry_vs_mark", "option_fee", "perp", "execution", "hedge_fee", "funding")
 
 
 @dataclass
 class Ledger:
+    """Reconcile hourly inverse books with their roll totals.
+
+    Attributes:
+        hourly: Per-book opening equity, signed flows and closing NAV in account currency.
+            Opening equity starts at one. During a roll, ``hedge`` is the hourly target in coin
+            and ``units`` is the roll’s opening equity in coin. Both read zero at terminal
+            expiry even without hedge liquidation. Shared hours combine old settlement with new
+            entry.
+        rolls: Entry and expiry, NAV and signed flows per book in coin or USD. Preclose NAV
+            precedes final hedge liquidation. Turnover is absolute hedge turnover in coin
+            divided by opening NAV in the chosen currency. Gap counts are in hours.
+        positions: Nonzero net entry tickets. Quantity is signed underlying units, fill is coin
+            per unit and opening NAV and signed entry fee are in account currency. Delivery is
+            booked at expiry outside these tickets.
+    """
     hourly: pd.DataFrame
     rolls: pd.DataFrame
     positions: pd.DataFrame
@@ -63,7 +79,9 @@ class Ledger:
                 raise ArithmeticError(f"Invalid roll flows for {name}, option_fee")
 
     def check(self) -> None:
-        """Check every timestamp and the independently accumulated roll totals."""
+        """Return ``None`` after checking hourly and roll balances, continuity and fee
+        allocation in account currency. Raise ``ArithmeticError`` on a failed reconciliation.
+        """
         x = self.hourly
         error = x.nav - x.opening - sum(x[k] for k in FLOWS)
         r = self.rolls
@@ -216,14 +234,40 @@ def backtest_inverse(
     usd: bool,
     liquidate: bool,
 ) -> Ledger:
-    """Trade signed legs at entry, size on pre-trade NAV and settle at the index.
+    """Replay contiguous inverse rolls with hourly hedge rebalancing and index settlement.
 
-    orders maps leg names to contract IDs by entry and expiry. OCA supplies
-    the corresponding observations and aligned perpetual panel. Last traded
-    prices are used for hedge execution, marks for valuation. An unfinished
-    final roll remains open. The funding rate at entry belongs to the old book.
-    Delivery fees on positive intrinsic settle before sizing the next roll.
-    Positions record only entry fees. Each charge converts at its own index.
+    Hold the net option quantity fixed within each roll. At expiry, divide positive intrinsic
+    value by the index for the coin payoff. Hedge trades at a shared boundary use only the
+    change from the carried position.
+
+    Args:
+        data: Hourly OCA market with index, perpetual mark and last trade in USD per coin, plus
+            one realised decimal funding rate per hour. Active options require coin marks,
+            signed deltas, dated forwards and source times no later than observation. Supply
+            ``funding_proxy`` on the market and ``estimated`` on options. Entry reads both bid
+            and ask columns even for mark fills. Settlement uses the strike and option right.
+        orders: Time-zone-aware entry and expiry times and one contract column per referenced
+            leg. Each expiry meets the next entry. The final roll must cover the last hour.
+        books: Map each book name to signed leg weights per unit of opening coin equity. Net by
+            contract, then multiply by pre-trade NAV in coin. Positive quantities are long.
+        costs: Option pricing and fee rules. Hedge trades execute at the last price and revalue
+            at the perpetual mark. Delivery fees on positive intrinsic settle before sizing the
+            replacement.
+        funding: Use ``Funding.PRIOR`` or ``Funding.TARGET`` for ending-hour accruals. At a
+            roll boundary, funding belongs to the expiring book.
+        usd: Report equity and flows in USD when true and coin otherwise. Divide opening USD
+            NAV by the entry index to size the roll. Convert each charge at its own index.
+        liquidate: True closes the carried hedge at the last hour and requires expiry then.
+            False skips liquidation and permits an unfinished roll that still rebalances
+            through the last hour. Options settle if expiry is observed.
+
+    Returns:
+        A checked ledger of hourly books, roll totals and signed entry tickets.
+
+    Raises:
+        TypeError: A currency or liquidation flag is not boolean, or costs have the wrong type.
+        ValueError: Weights, timing, market observations, quotes or funding are invalid.
+        ArithmeticError: Equity or the hourly and roll reconciliations fail.
     """
     if (
         not isinstance(orders, pd.DataFrame)
