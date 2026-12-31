@@ -1,6 +1,10 @@
 """Check all presets against explicit generic legs and independent signed cash flows."""
 
-from dataclasses import dataclass
+import inspect
+import re
+from dataclasses import dataclass, fields, is_dataclass
+from enum import Enum
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -447,3 +451,84 @@ def test_different_condor_widths_and_delta_overrides():
 def test_reject_ambiguous_or_invalid_definitions(name, kwargs):
     with pytest.raises(ValueError):
         getattr(ss, name)(SimpleNamespace(chain_ts=chain()), **kwargs)
+
+
+def test_exports_are_documented() -> None:
+    """Match the reference and Google-style entries to the live public API."""
+    root = Path(__file__).resolve().parents[1]
+    page = (root / "docs/api.rst").read_text(encoding="utf-8")
+    directives = re.findall(
+        r"^\.\. auto(function|class|data):: vol_trading_strats\.(\w+)[ \t]*$", page, re.MULTILINE
+    )
+    gaps = []
+
+    def section(doc: str, heading: str) -> list[str]:
+        lines = doc.splitlines()
+        if heading not in lines:
+            return []
+        body = []
+        for line in lines[lines.index(heading) + 1:]:
+            if line and not line.startswith(" "):
+                break
+            if line.strip():
+                body.append(line)
+        return body
+
+    def entries(doc: str, heading: str) -> list[str]:
+        body = section(doc, heading)
+        names = []
+        if body:
+            indent = len(body[0]) - len(body[0].lstrip())
+            for line in body:
+                if len(line) - len(line.lstrip()) == indent:
+                    match = re.match(r"(?:\*\*)?(\w+)(?: \(.+\))?:", line.lstrip())
+                    if match:
+                        names.append(match.group(1))
+        return sorted(names)
+
+    for name in ss.__all__:
+        obj = getattr(ss, name)
+        doc = inspect.cleandoc(obj.__doc__ or "")
+        if inspect.isfunction(obj):
+            kind = "function"
+            expected = sorted(inspect.signature(obj).parameters)
+            actual = entries(doc, "Args:")
+            if actual != expected:
+                gaps.append(f"{name}: Args expected {expected}, found {actual}")
+            if not section(doc, "Returns:"):
+                gaps.append(f"{name}: missing Returns")
+        elif inspect.isclass(obj):
+            kind = "class"
+            doc = inspect.cleandoc(vars(obj).get("__doc__") or "")
+            if issubclass(obj, BaseException):
+                if not doc:
+                    gaps.append(f"{name}: missing exception documentation")
+            else:
+                if issubclass(obj, Enum):
+                    members = set(obj.__members__)
+                elif is_dataclass(obj):
+                    members = {field.name for field in fields(obj)}
+                else:
+                    members = set(obj._fields)
+                actual = entries(doc, "Attributes:")
+                if not doc or actual != sorted(members):
+                    gaps.append(f"{name}: Attributes expected {sorted(members)}, found {actual}")
+                for key, member in vars(obj).items():
+                    if key.startswith("_") or key in members:
+                        continue
+                    if isinstance(member, (classmethod, staticmethod)):
+                        member = member.__func__
+                    if (inspect.isfunction(member) or isinstance(member, property)) and not member.__doc__:
+                        gaps.append(f"{name}.{key}: missing documentation")
+        else:
+            assert isinstance(obj, tuple), name
+            kind = "data"
+            sources = Path(ss.__file__).parent / "backtest"
+            pattern = rf"^#: \S[^\n]*\n{re.escape(name)}\s*="
+            if not any(re.search(pattern, p.read_text(encoding="utf-8"), re.MULTILINE)
+                       for p in sources.glob("*.py")):
+                gaps.append(f"{name}: missing #: comment on the assignment")
+        if [tag for tag, symbol in directives if symbol == name] != [kind]:
+            gaps.append(f"{name}: expected one auto{kind} directive")
+
+    assert not gaps, f"{len(gaps)} gaps\n" + "\n".join(gaps)

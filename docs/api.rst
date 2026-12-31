@@ -24,6 +24,17 @@ Portfolio construction
    )
    assert len(study.model_portfolio) > 0
 
+.. autoclass:: vol_trading_strats.Leg
+
+.. autofunction:: vol_trading_strats.multi_leg
+
+.. autoclass:: vol_trading_strats.StrategyResults
+   :members: portfolio_options, model_portfolio, contracts
+
+.. autoclass:: vol_trading_strats.LongCallResults
+
+   See :class:`~vol_trading_strats.StrategyResults` for the constructor, attributes and methods.
+
 .. _strategy-presets:
 
 Strategy presets
@@ -41,12 +52,72 @@ With ``exit_dte=0``, the selector records a whole-lot close at the first observe
 
 ``StrategyResults`` separates grouped ``summary``, overlapping ``opportunities``, selected ``portfolio_options``, tickers in ``contracts`` and dated ``model_portfolio``. Inspect ``rejections`` for incomplete structures. Subsequent exit values are research outcomes.
 
+.. autofunction:: vol_trading_strats.long_calls
+
+.. autofunction:: vol_trading_strats.short_calls
+
+.. autofunction:: vol_trading_strats.long_puts
+
+.. autofunction:: vol_trading_strats.short_puts
+
+.. autofunction:: vol_trading_strats.long_straddles
+
+.. autofunction:: vol_trading_strats.short_straddles
+
+.. autofunction:: vol_trading_strats.long_strangles
+
+.. autofunction:: vol_trading_strats.short_strangles
+
+.. autofunction:: vol_trading_strats.call_spreads
+
+.. autofunction:: vol_trading_strats.put_spreads
+
+.. autofunction:: vol_trading_strats.risk_reversals
+
+.. autofunction:: vol_trading_strats.butterflies
+
+.. autofunction:: vol_trading_strats.iron_condors
+
 Account replay
 --------------
 
 ``vts.validate_model_portfolio`` checks supplied decisions. ``vts.backtest_account_portfolio`` accepts a model, account specifications, settlement policy and clock. Inspect ``model_event_log`` for fills and ``account_ledger`` for NAV, funding, fees and positions. Call ``check_accounting()`` after replay.
 
 The optional ``vts.AccountRiskPolicy(equity_stop=0.10)`` uses prior peak equity. A trigger closes live lots, unwinds the hedge and blocks future entries. Inspect ``risk_log`` and ``rejected_events``. Historical replay leaves the overlay off.
+
+.. autodata:: vol_trading_strats.MODEL_PORTFOLIO_COLUMNS
+
+.. autoclass:: vol_trading_strats.ModelPortfolioError
+
+.. autofunction:: vol_trading_strats.validate_model_portfolio
+
+.. autofunction:: vol_trading_strats.backtest_account_portfolio
+
+.. autoclass:: vol_trading_strats.AccountSpecs
+   :members: copy, validate, get_coin_usd_deposit0, get_initial_deposit_coin,
+             get_initial_deposit_usd, get_trade_level_usd, get_account_description
+
+.. autoclass:: vol_trading_strats.PnlAccounting
+
+.. autoclass:: vol_trading_strats.PortfolioSizing
+
+.. autoclass:: vol_trading_strats.DeltaType
+
+.. autoclass:: vol_trading_strats.DeltaHedging
+
+.. autoclass:: vol_trading_strats.OptionSettlementPolicy
+   :members: uses_cash_accounting, uses_contract_size, uses_cash_intrinsic_settlement
+
+.. autoclass:: vol_trading_strats.AccountRiskPolicy
+
+.. autoclass:: vol_trading_strats.ReportData
+   :members: check_accounting, get_strategy_id, get_accounting_currency,
+             get_strategy_account_description, get_underlying_ticker,
+             get_account_portfolio_history_log, get_coin_base_pnl, get_usd_base_pnl,
+             get_navs_coin, get_navs_usd, get_usd_nav_vol, get_position_delta_exposures,
+             get_spot_price, get_funding_costs, get_delta_tr_costs, get_portfolio_report_df,
+             get_spot_position_units, get_portfolio_risk, get_nav_with_risk,
+             get_added_contracts_oi_participation, get_added_contracts_roll_apr
 
 Inverse orders and replay
 -------------------------
@@ -58,3 +129,19 @@ Pass the full hourly market, dated orders and ``books={"Short Straddle": legs}``
 ``vts.FLOWS`` names the seven signed cash flows, and ``vts.Ledger`` exposes ``hourly``, ``rolls``, ``positions`` and ``check()``.
 
 The first four ``vts.Costs`` arguments select fill, fee base, premium rate and hedge rate. The keyword-only ``underlying_rate=0.0`` and ``delivery_rate=0.0`` add entry and expiry charges per net underlying unit. ``premium_cap=None`` disables both caps. With a cap, each charge uses its own price. At a shared hour the hourly option fee combines delivery on the old roll with entry on the new one. See :doc:`theory` for both formulas, :doc:`schema` for units and :doc:`qf` for the predetermined example.
+
+.. autofunction:: vol_trading_strats.inverse_orders
+
+.. autofunction:: vol_trading_strats.backtest_inverse
+
+.. autoclass:: vol_trading_strats.Price
+
+.. autoclass:: vol_trading_strats.Costs
+   :members: option, perpetual
+
+.. autoclass:: vol_trading_strats.Funding
+
+.. autodata:: vol_trading_strats.FLOWS
+
+.. autoclass:: vol_trading_strats.Ledger
+   :members: check
