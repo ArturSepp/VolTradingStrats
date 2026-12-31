@@ -1,4 +1,4 @@
-"""Inspect the private build archives against the reviewed source inventory."""
+"""Inspect the distribution archives against the reviewed source inventory."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import stat
 import tarfile
 import tomllib
@@ -93,7 +94,8 @@ def check_metadata(data):
         "Name": "vol-trading-strats",
         "Version": VERSION,
         "Requires-Python": ">=3.12",
-        "Author": "Artur Sepp",
+        "Author-email": "Artur Sepp <artursepp@gmail.com>",
+        "Keywords": ",".join(PROJECT["keywords"]),
         "Summary": PROJECT["description"],
     }.items():
         found = meta.get_all(k, [])
@@ -101,17 +103,20 @@ def check_metadata(data):
             require(sorted(found[0].split(",")) == sorted(v.split(",")), "Python range")
         else:
             require(found == [v], f"Unexpected metadata {k}")
+    require(re.fullmatch(r"\d+\.\d+\.\d+(\.post\d+)?", VERSION), "Expected a public version")
+    classifiers = meta.get_all("Classifier", [])
     require(
-        set(meta.get_all("Classifier", [])) == set(PROJECT["classifiers"])
-        and "Private :: Do Not Upload" in meta.get_all("Classifier", []),
-        "Missing private marker",
+        sorted(classifiers) == sorted(PROJECT["classifiers"])
+        and not any(c.startswith("Private ::") for c in classifiers),
+        "Unexpected classifiers",
     )
+    urls = [f"{key}, {value}" for key, value in PROJECT["urls"].items()]
+    require(sorted(meta.get_all("Project-URL", [])) == sorted(urls), "Unexpected project URLs")
     require(meta.get_all("Provides-Extra", []) == ["docs"], "Unexpected extras")
     require(set(meta.get_all("License-File", [])) == {"LICENSE", "NOTICE"}, "Licence file list")
     require(
         not any(
-            meta.get(k)
-            for k in ("License", "Project-URL", "Home-page", "Author-email")
+            k in meta for k in ("License", "Author", "Home-page")
         ),
         "Unapproved licence, contact or URL",
     )
@@ -253,7 +258,7 @@ def main():
     result = verify_distribution(opts.dist, source_only=opts.source_only)
     if opts.record:
         opts.record.write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
-    print("Private development checks only. No release authorisation.")
+    print("Verified distribution contents and metadata.")
 
 
 if __name__ == "__main__":

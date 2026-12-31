@@ -4,12 +4,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vol-trading-strats"
-version = "0.4.0.dev1+private"
-description = "Options portfolio construction, execution and account replay with synthetic market data"
+version = "0.4.0"
+description = "Backtesting of volatility trading strategies with options: point-in-time contract selection, delta-hedged account replay, and P&L attribution to options, hedges, costs and funding"
 readme = "README.md"
-authors = [{name = "Artur Sepp"}]
+authors = [{name = "Artur Sepp", email = "artursepp@gmail.com"}]
 requires-python = ">=3.12"
-classifiers = ["Private :: Do Not Upload", "Programming Language :: Python :: 3.12"]
+keywords = ["options", "volatility trading", "backtesting", "delta hedging", "option strategies", "inverse options", "quantitative finance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
 dependencies = [
@@ -17,6 +27,13 @@ dependencies = [
  "seaborn>=0.13", "PyYAML>=6", "option-chain-analytics>=6.3.0", "qis>=6.6.0",
  "vanilla-option-pricers>=2.1.0"
 ]
+
+[project.urls]
+Homepage = "https://github.com/ArturSepp/VolTradingStrats"
+Documentation = "https://voltradingstrats.readthedocs.io/en/latest/"
+Repository = "https://github.com/ArturSepp/VolTradingStrats"
+Issues = "https://github.com/ArturSepp/VolTradingStrats/issues"
+Changelog = "https://github.com/ArturSepp/VolTradingStrats/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # Sphinx 9.2 supports patched Docutils and requires Python 3.13 or later.

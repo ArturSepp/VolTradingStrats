@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tomllib
+from urllib.parse import unquote, urlsplit
 
 import numpy as np
 import pandas as pd
@@ -30,17 +32,10 @@ Ending NAV in coin | initial NAV 1
   3.5 bp             0.805070980
   5 bp               0.742635935
 """
-OUTPUTS = (
-    INVERSE,
-    "Trade level USD 10,000 | ending NAV USD 99,862.25\n"
-    "Trade level USD 20,000 | ending NAV USD 99,724.50\n",
-    "98 3 6\n",
-)
 ALLOWED_IMPORTS = {
     "option_chain_analytics",
     "vol_trading_strats",
     "vol_trading_strats.synthetic",
-    "examples.replay_portfolio",
 }
 
 # Isolated processes ignore inherited path overrides. Select this source tree
@@ -66,20 +61,23 @@ for name, mod in sys.modules.items():
 
 def test_readme_examples(tmp_path: Path) -> None:
     """Check all fences, public calls and printed precision in independent interpreters."""
-    blocks = re.findall(r"^```python[ \t]*\n(.*?)^```[ \t]*$", README, re.M | re.S)
-    assert len(blocks) == len(OUTPUTS)
-    assert README.count("```") == 2 * (len(blocks) + 1)
-    assert f"```text\n{INVERSE}```" in README
-    assert "import vol_trading_strats as vts" in blocks[0]
-    assert "long_calls" not in blocks[0]
-    calls = {ast.unparse(n.func) for n in ast.walk(ast.parse(blocks[0])) if isinstance(n, ast.Call)}
-    assert {"vts.short_straddles", "vts.inverse_orders", "vts.backtest_inverse"} <= calls
+    pairs = re.findall(r"^```python\n(.*?)^```\n\s*```text\n(.*?)^```$", README, re.M | re.S)
+    assert len(pairs) == README.count("```python") == README.count("```text") == 2
+    assert README.count("```") == 16
+    assert pairs[1][1] == INVERSE
+    required = (
+        {"vts.long_calls", "vts.backtest_account_portfolio"},
+        {"vts.short_straddles", "vts.inverse_orders", "vts.backtest_inverse"},
+    )
     env = {
         key: value for key, value in os.environ.items()
         if not key.startswith(("SIGMA_STRATS_", "SS_", "PYTHON"))
     }
-    for i, (source, expected) in enumerate(zip(blocks, OUTPUTS, strict=True)):
-        for node in ast.walk(ast.parse(source)):
+    for i, (source, expected) in enumerate(pairs):
+        tree = ast.parse(source)
+        calls = {ast.unparse(n.func) for n in ast.walk(tree) if isinstance(n, ast.Call)}
+        assert required[i] <= calls
+        for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 assert all(alias.name in ALLOWED_IMPORTS for alias in node.names)
             elif isinstance(node, ast.ImportFrom):
@@ -95,6 +93,43 @@ def test_readme_examples(tmp_path: Path) -> None:
         )
         assert result.returncode == 0, result.stderr.decode(errors="replace")
         assert result.stdout.decode().replace("\r\n", "\n") == expected
+
+
+def test_readme_contract() -> None:
+    """Match the guide to package metadata and resolve anchors and repository files offline."""
+    headings = re.findall(r"^## (.+)$", README, re.M)
+    assert [h.partition(" <a ")[0] for h in headings] == [
+        "Why vol-trading-strats", "Installation", "Table of contents", "Statement of need",
+        "Overview", "Five-minute quickstart", "Examples", "Testing", "Changelog",
+        "Feedback & contributing", "Acknowledgments", "Citation", "Ecosystem", "License", "Disclaimer",
+    ]
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    after_credit = README.split("Software citation:", 1)[1].split("\n\n", 1)[1]
+    assert after_credit.splitlines()[0] == f"**{project['description']}**"
+
+    anchors = set(re.findall(r'<a name="([^"]+)">', README))
+    for title in re.findall(r"^#{1,6} (.+)$", README, re.M):
+        text = title.partition(" <a ")[0].lower()
+        anchors.add(re.sub(r"[^\w -]", "", text).replace(" ", "-"))
+    prefixes = (
+        "https://github.com/ArturSepp/VolTradingStrats/blob/main/",
+        "https://raw.githubusercontent.com/ArturSepp/VolTradingStrats/main/",
+    )
+    for target in re.findall(r"\]\(([^)]*)\)", README):
+        if target.startswith("#"):
+            assert unquote(target[1:]) in anchors, target
+            continue
+        url = urlsplit(target)
+        assert url.scheme == "https" and url.netloc, target
+        for prefix in prefixes:
+            if target.startswith(prefix):
+                path = (ROOT / unquote(target[len(prefix):].split("#")[0].split("?")[0])).resolve()
+                assert path.is_relative_to(ROOT) and path.is_file(), target
+
+    install = README.split("## Installation\n", 1)[1].split("## Table of contents", 1)[0]
+    floors = dict(re.findall(r"`([\w-]+)`\s+([\d.]+) or later", install))
+    for package in ("option-chain-analytics", "qis", "vanilla-option-pricers"):
+        assert f"{package}>={floors[package]}" in project["dependencies"]
 
 
 def test_inverse_figure() -> None:

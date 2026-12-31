@@ -1,7 +1,12 @@
+import tomllib
+from pathlib import Path
+
 project = "VolTradingStrats"
 author = "Artur Sepp and contributors"
-release = "0.4.0.dev1+private"
-html_title = "VolTradingStrats · Private rehearsal"
+release = tomllib.loads(
+    (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+)["project"]["version"]
+html_title = f"VolTradingStrats {release}"
 html_theme = "alabaster"
 html_theme_options = {"show_powered_by": False, "fixed_sidebar": True}
 html_static_path = ["_static"]

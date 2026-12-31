@@ -1,19 +1,36 @@
 cff-version: 1.2.0
-message: "Cite this software with its Git commit. Cite the paper separately."
+message: "If you use this software, please cite it using the metadata from this file."
 type: software
-title: VolTradingStrats
-version: 0.4.0.dev1+private
+title: "vol-trading-strats: Backtesting of volatility trading strategies with options"
+version: 0.4.0
+date-released: "2026-12-31"
 authors:
   - family-names: Sepp
     given-names: Artur
+    orcid: "https://orcid.org/0000-0002-7038-1748"
+repository-code: "https://github.com/ArturSepp/VolTradingStrats"
+url: "https://pypi.org/project/vol-trading-strats/"
+license: MIT
+keywords:
+  - options
+  - volatility trading
+  - backtesting
+  - delta hedging
+  - option strategies
+  - inverse options
+  - quantitative finance
 references:
   - type: article
     title: "Valuation and Hedging of Cryptocurrency Inverse Options"
     authors:
       - family-names: Lucic
-        given-names: V.
+        given-names: Vladimir
       - family-names: Sepp
         given-names: Artur
     journal: Quantitative Finance
     year: 2024
+    volume: 24
+    issue: 7
+    start: 851
+    end: 869
     doi: 10.1080/14697688.2024.2364804

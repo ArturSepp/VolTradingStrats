@@ -145,3 +145,16 @@ The first four ``vts.Costs`` arguments select fill, fee base, premium rate and h
 
 .. autoclass:: vol_trading_strats.Ledger
    :members: check
+
+Synthetic markets
+-----------------
+
+These deterministic generators serve the lessons and tests and sit outside ``vts.__all__``.
+
+.. autofunction:: vol_trading_strats.synthetic.call_panel
+
+.. autofunction:: vol_trading_strats.synthetic.inverse_panel
+
+.. autofunction:: vol_trading_strats.synthetic.inverse_quote
+
+.. autofunction:: vol_trading_strats.synthetic.inverse_random_panel

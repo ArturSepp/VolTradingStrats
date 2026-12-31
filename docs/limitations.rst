@@ -6,7 +6,7 @@ Limitations
 Implemented in `VolTradingStrats <https://github.com/ArturSepp/VolTradingStrats>`__.
 Software citation: `CITATION.cff <https://github.com/ArturSepp/VolTradingStrats/blob/main/CITATION.cff>`__.
 
-This preview is tested on Python 3.12 and installs on 3.12 or later. Local verification covers Windows. The examples are deterministic teaching cases. Overlapping opportunities are dependent, so a grouped mean cannot be read as an investable path.
+The package is tested on Python 3.12 and installs on 3.12 or later. Run ``python -m pip install vol-trading-strats``. The lessons require the source checkout. Local verification covers Windows. The examples are deterministic teaching cases. Overlapping opportunities are dependent, so a grouped mean cannot be read as an investable path.
 
 The selector assumes a single underlying, a common expiry per package and usable quotes. The account uses the given clock and settlement policy. Stale marks can distort risk and a missing tradable close can prevent replay. An equity stop is evaluated on observed marks and cannot guarantee an exit price or cap losses through gaps.
 

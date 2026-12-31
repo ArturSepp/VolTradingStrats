@@ -6,7 +6,7 @@ VolTradingStrats
 Implemented in `VolTradingStrats <https://github.com/ArturSepp/VolTradingStrats>`__.
 Software citation: `CITATION.cff <https://github.com/ArturSepp/VolTradingStrats/blob/main/CITATION.cff>`__.
 
-**GitHub source preview for Python 3.12.** In a Python 3.12 environment, install from GitHub with ``python -m pip install "git+https://github.com/ArturSepp/VolTradingStrats"`` or run ``python -m pip install .`` from the repository root. The package is unavailable on PyPI.
+Install with ``python -m pip install vol-trading-strats``. The package requires Python 3.12 or later. The lessons come with the source checkout.
 
 VolTradingStrats is a Python library for constructing, backtesting and analysing volatility trading strategies with options. Build option portfolios, simulate delta hedging and execution, and attribute profit and loss to option positions, hedges, transaction costs and funding.
 
@@ -17,7 +17,7 @@ Inverse replay requires contiguous rolls, one expiry per roll and stable signed 
 Replay a weekly inverse straddle
 --------------------------------
 
-Install the local source with ``python -m pip install .`` in an external Python 3.12 environment. From the source root run ``python examples/inverse_straddles.py``. The twelve tutorials and synthetic study accompany the source. The wheel contains the library.
+From the source checkout, run ``python examples/inverse_straddles.py``. The twelve tutorials and synthetic study accompany the source. The wheel contains the library.
 
 The account starts with one coin on 5 January 2024 at 08:00 UTC. The first week seeds net asset value (NAV). Observe the chain on Fridays and replay the positions hourly through 28 February 2025 at 08:00 UTC. Annualised realised volatility is 54.8790% over all 10,080 hourly log returns, against 55% implied.
 
@@ -28,12 +28,12 @@ The account starts with one coin on 5 January 2024 at 08:00 UTC. The first week 
 
 .. literalinclude:: ../README.md
    :language: python
-   :start-after: ```python
+   :start-at: from option_chain_analytics import OptionsDataDFs
    :end-before: ```
 
 .. literalinclude:: ../README.md
    :language: text
-   :start-after: ```text
+   :start-at: 59 rolls | first trade
    :end-before: ```
 
 The seven signed flows reduce NAV by 0.194929020 coin at 3.5 bp. Hedge fees account for 0.168796027 coin of that debit. The zero-explicit-fee path retains trading at the perpetual's last price and hourly funding. Use the three paid paths to isolate the hedge rate. Each account resizes at its own NAV. See :doc:`theory` for the two option charges and :doc:`limitations` for the dated assumptions.

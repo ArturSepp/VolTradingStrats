@@ -6,11 +6,11 @@ Installation and first portfolio
 Implemented in `VolTradingStrats <https://github.com/ArturSepp/VolTradingStrats>`__.
 Software citation: `CITATION.cff <https://github.com/ArturSepp/VolTradingStrats/blob/main/CITATION.cff>`__.
 
-Run these commands in the source root with a dedicated Python 3.12 environment. Keep its interpreter outside the repository. The development wheel includes the library alone. Tutorials and the synthetic study come with the source.
+The package is tested on Python 3.12 and installs on 3.12 or later. Use an external environment. The lessons and synthetic study require the source checkout. Run these commands from its root.
 
 .. code-block:: console
 
-   $ python -m pip install .
+   $ python -m pip install vol-trading-strats
    $ python examples/first_success.py
    $ python examples/multi_leg.py
    $ python examples/replay_portfolio.py

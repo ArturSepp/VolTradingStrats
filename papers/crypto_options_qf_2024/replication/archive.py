@@ -48,7 +48,7 @@ def sensitivity(case: Legacy, cache: Path, market: Path, inputs: Path, dest: Pat
     strategy = BenchmarkOptionStrategy.ATM_STRADDLE_SHORT.value
     spec = AccountSpecs(
         pnl_accounting=PnlAccounting.COIN,
-        acount_id="Coin",
+        account_id="Coin",
         initial_deposit_coin=1000.0,
         trade_level_coin=1000.0,
         portfolio_sizing=PortfolioSizing.COIN_NAV_LEVEL,

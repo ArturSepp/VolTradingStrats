@@ -16,4 +16,7 @@ numerical methods credited to Peter Jäckel in VanillaOptionPricers. No
 dependency code or market data is bundled. The replication code for Lucic and
 Sepp (2024) is included under MIT. The offline demonstration uses
 synthetic observations. Users supply their own authorised historical
-inputs. The article and its illustrations are excluded. See CITATION.cff.
+inputs. The manuscript, its LaTeX source, bibliography and figures under
+papers/crypto_options_qf_2024/paper/ remain the work of their authors.
+The MIT licence does not cover them, and the source and wheel archives
+exclude them. See CITATION.cff.
