@@ -21,7 +21,7 @@ From the source checkout, run ``python examples/inverse_straddles.py``. The twel
 
 The account starts with one coin on 5 January 2024 at 08:00 UTC. The first week seeds net asset value (NAV). Observe the chain on Fridays and replay the positions hourly through 28 February 2025 at 08:00 UTC. Annualised realised volatility is 54.8790% over all 10,080 hourly log returns, against 55% implied.
 
-.. figure:: _static/inverse_straddles.png
+.. figure:: _static/inverse_straddles_flows.png
    :alt: Top: hourly coin NAV ends at 1.015 with zero explicit fees and at 0.896, 0.805 and 0.743 with hedge fees of 1.5, 3.5 and 5 bp. Bottom: the seven signed flows at 3.5 bp. The perpetual gain of 0.174 coin exceeds the option loss of 0.160 coin. Hedge fees of 0.169 coin and option fees of 0.040 coin produce the net loss.
 
    One synthetic path, seed 0. Each paid case fills options at mark and charges 3 basis points (bp) at entry and 1.5 bp on in-the-money delivery. The 12.5% caps use midpoint premium at entry and intrinsic value at expiry. Only the perpetual hedge fee varies between the paid cases. The bars show the seven signed flows at 3.5 bp. Regenerate with ``python -m tools.figures`` using the calculation in ``examples/inverse_straddles.py``.

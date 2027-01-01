@@ -1,6 +1,7 @@
 """Run each README example from source and verify the hourly figure against lesson five."""
 
 import ast
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -99,6 +100,19 @@ def test_readme_examples(tmp_path: Path) -> None:
 
 def test_readme_contract() -> None:
     """Match the guide to package metadata and resolve anchors and repository files offline."""
+    # PyPI 0.4.0 embeds this main-branch URL with its original three-account caption.
+    # The compatibility image lives in Git only, outside the source distribution.
+    legacy = ROOT / "docs/_static/inverse_straddles.png"
+    if (ROOT / ".git").exists() or legacy.exists():
+        assert sha256(legacy.read_bytes()).hexdigest() == (
+            "67d7aef381ee69432de35f1ed9d4acf6d0679b30e00684da3edaa75464d32322"
+        )
+    chart = figures.INVERSE_CHART
+    assert chart != legacy.name
+    assert f"/docs/_static/{chart})" in README
+    index = (ROOT / "docs/index.rst").read_text(encoding="utf-8")
+    assert f".. figure:: _static/{chart}" in index
+
     headings = re.findall(r"^## (.+)$", README, re.M)
     assert [h.partition(" <a ")[0] for h in headings] == [
         "Why vol-trading-strats", "Installation", "Table of contents", "Statement of need",

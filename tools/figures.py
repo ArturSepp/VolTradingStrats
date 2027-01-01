@@ -13,6 +13,9 @@ import vol_trading_strats as vts
 from vol_trading_strats.backtest.inverse import Ledger
 from vol_trading_strats.synthetic import inverse_panel
 
+# Keep the published 0.4.0 chart at its original URL.
+INVERSE_CHART = "inverse_straddles_flows.png"
+
 
 def inverse_chart(ledgers: dict[str, Ledger]) -> Figure:
     """Plot hourly coin NAV by fee case and the signed flows of the 3.5 bp account."""
@@ -149,7 +152,7 @@ def generate() -> None:
 
     _, _, ledgers = inverse_straddles.calculate()
     inverse_chart(ledgers).savefig(
-        dest / "inverse_straddles.png",
+        dest / INVERSE_CHART,
         dpi=150,
         metadata={"Software": None},
     )

@@ -27,7 +27,7 @@ equity options and coin-settled inverse options hedged with a perpetual.
 [accounting](https://voltradingstrats.readthedocs.io/en/latest/theory.html) ·
 [limitations](https://voltradingstrats.readthedocs.io/en/latest/limitations.html)
 
-![Top: hourly coin NAV ends at 1.015 with zero explicit fees and at 0.896, 0.805 and 0.743 with hedge fees of 1.5, 3.5 and 5 bp. Bottom: the seven signed flows at 3.5 bp. The perpetual gain of 0.174 coin exceeds the option loss of 0.160 coin. Hedge fees of 0.169 coin and option fees of 0.040 coin produce the net loss.](https://raw.githubusercontent.com/ArturSepp/VolTradingStrats/main/docs/_static/inverse_straddles.png)
+![Top: hourly coin NAV ends at 1.015 with zero explicit fees and at 0.896, 0.805 and 0.743 with hedge fees of 1.5, 3.5 and 5 bp. Bottom: the seven signed flows at 3.5 bp. The perpetual gain of 0.174 coin exceeds the option loss of 0.160 coin. Hedge fees of 0.169 coin and option fees of 0.040 coin produce the net loss.](https://raw.githubusercontent.com/ArturSepp/VolTradingStrats/main/docs/_static/inverse_straddles_flows.png)
 
 *Weekly short straddles on one synthetic path, hedged hourly with a perpetual. The four accounts
 trade the same contracts and differ in fees only. The bars split the 3.5 bp result into the seven
