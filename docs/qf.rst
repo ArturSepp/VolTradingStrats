@@ -9,8 +9,8 @@ Software citation: `CITATION.cff <https://github.com/ArturSepp/VolTradingStrats/
 The source checkout includes code for Vladimir Lucic and Artur Sepp,
 `Valuation and hedging of cryptocurrency inverse options <https://doi.org/10.1080/14697688.2024.2364804>`_
 (2024). The exhibit numbers follow the December 2026 SSRN revision.
-Read the :download:`verification summary <../papers/crypto_options_qf_2024/README.md>`
-and the :download:`input guide <../papers/crypto_options_qf_2024/replication/EXHIBITS.md>`
+Read the `verification summary <https://github.com/ArturSepp/VolTradingStrats/blob/main/papers/crypto_options_qf_2024/README.md#what-has-been-reproduced>`_
+and the `input guide <https://github.com/ArturSepp/VolTradingStrats/blob/main/papers/crypto_options_qf_2024/replication/EXHIBITS.md>`_
 before interpreting historical results.
 
 Offline study

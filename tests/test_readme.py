@@ -1,6 +1,7 @@
 """Run each README example from source and verify the hourly figure against lesson five."""
 
 import ast
+import json
 import os
 from pathlib import Path
 import re
@@ -130,6 +131,60 @@ def test_readme_contract() -> None:
     floors = dict(re.findall(r"`([\w-]+)`\s+([\d.]+) or later", install))
     for package in ("option-chain-analytics", "qis", "vanilla-option-pricers"):
         assert f"{package}>={floors[package]}" in project["dependencies"]
+
+
+def test_paper_readme_contract() -> None:
+    """Check the study navigation, archive links and repository-only paper assets."""
+    page = ROOT / "papers/crypto_options_qf_2024/README.md"
+    text = page.read_text(encoding="utf-8")
+    assert re.findall(r"^## (.+)$", text, re.M) == [
+        "Which delta hedges an inverse option?",
+        "Choose a starting point",
+        "Run the study",
+        "Replicate a figure",
+        "Replicate the tables",
+        "What readers can learn",
+        "From a quote to a hedged account",
+        "What has been reproduced",
+        "Inputs and software",
+        "Citation",
+        "Further resources",
+    ]
+    assert "pip install vol-trading-strats" in text
+    assert not re.search(r"\bVTS\b", text)
+    inventory = json.loads((ROOT / "tools/inventory.json").read_text(encoding="utf-8"))
+    repository = "https://github.com/ArturSepp/VolTradingStrats"
+    for target in re.findall(r"\]\(([^)]+)\)", text):
+        url = urlsplit(target)
+        path = unquote(url.path)
+        if url.scheme or url.netloc:
+            assert url.scheme == "https" and url.netloc, target
+            address = target.partition("#")[0]
+            if address == repository:
+                # GitHub assigns the repository README its own landing-page anchor.
+                assert url.fragment == "readme" and (ROOT / "README.md").is_file()
+                continue
+            # The original verification cites a complete source revision, not a file.
+            revision = "0b9af1a35022b24e16048b8d283b5006edf8413e"
+            if target == f"{repository}/tree/{revision}":
+                assert (ROOT / "README.md").is_file()
+                continue
+            if address.startswith(repository + "/"):
+                prefix = "/ArturSepp/VolTradingStrats/blob/main/"
+            elif address.startswith("https://raw.githubusercontent.com/ArturSepp/VolTradingStrats/"):
+                prefix = "/ArturSepp/VolTradingStrats/main/"
+            else:
+                continue
+            assert path.startswith(prefix), target
+            file = (ROOT / path.removeprefix(prefix)).resolve()
+        else:
+            file = (page.parent / path).resolve() if path else page
+            assert file.relative_to(ROOT).as_posix() in inventory, target
+        assert file.is_relative_to(ROOT) and file.is_file(), target
+        if url.fragment:
+            headings = re.findall(r"^#{1,6} (.+)$", file.read_text(encoding="utf-8"), re.M)
+            anchors = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
+            assert unquote(url.fragment) in anchors, target
 
 
 def test_inverse_figure() -> None:
