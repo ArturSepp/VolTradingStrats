@@ -360,7 +360,7 @@ def test_source_roots_and_paper_direction():
         and "__pycache__" not in path.parts
     }
     expected = {
-        "README.md", "replication/README.md", "replication/EXHIBITS.md",
+        "README.md", "figure-2.png", "replication/README.md", "replication/EXHIBITS.md",
         "replication/DERIBIT_HISTORY.md", "replication/market.json",
         "replication/example/archive_check.csv", "replication/example/published.csv",
         "replication/example/manifest.json",

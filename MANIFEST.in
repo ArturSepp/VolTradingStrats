@@ -20,7 +20,7 @@ include tests/test_portfolio_rolls_example.py
 include tests/test_perp_vs_futures_example.py
 include tests/*.py tests/backtest/equity_settlement_test.py tests/fixtures/trades.csv tests/fixtures/nav.csv tests/fixtures/monthly.csv
 include papers/__init__.py
-include papers/crypto_options_qf_2024/__init__.py papers/crypto_options_qf_2024/README.md
+include papers/crypto_options_qf_2024/__init__.py papers/crypto_options_qf_2024/README.md papers/crypto_options_qf_2024/figure-2.png
 include papers/crypto_options_qf_2024/replication/*.py
 include papers/crypto_options_qf_2024/replication/README.md papers/crypto_options_qf_2024/replication/EXHIBITS.md papers/crypto_options_qf_2024/replication/DERIBIT_HISTORY.md
 include papers/crypto_options_qf_2024/replication/market.json

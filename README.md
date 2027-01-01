@@ -19,7 +19,7 @@ equity options and coin-settled inverse options hedged with a perpetual.
 [![Docs](https://readthedocs.org/projects/voltradingstrats/badge/?version=latest)](https://voltradingstrats.readthedocs.io/en/latest/)
 [![License](https://img.shields.io/github/license/ArturSepp/VolTradingStrats.svg?style=flat-square)](https://github.com/ArturSepp/VolTradingStrats/blob/main/LICENSE)
 
-**Paper:** Lucic and Sepp (2024), [Valuation and hedging of cryptocurrency inverse options](https://doi.org/10.1080/14697688.2024.2364804), *Quantitative Finance* 24(7), 851–869 · [replication code](https://github.com/ArturSepp/VolTradingStrats/blob/main/papers/crypto_options_qf_2024/README.md)
+**Paper:** Lucic and Sepp (2024), [Valuation and hedging of cryptocurrency inverse options](https://doi.org/10.1080/14697688.2024.2364804), *Quantitative Finance* 24(7), 851–869 · [replication code](https://github.com/ArturSepp/VolTradingStrats/blob/main/papers/crypto_options_qf_2024/README.md) · [all publications and BibTeX](https://artursepp.github.io/ArturSepp/publications/?utm_source=github&utm_medium=readme&utm_campaign=VolTradingStrats&utm_content=publications)
 
 **Documentation:** [voltradingstrats.readthedocs.io](https://voltradingstrats.readthedocs.io/en/latest/) ·
 [API](https://voltradingstrats.readthedocs.io/en/latest/api.html) ·
@@ -27,11 +27,11 @@ equity options and coin-settled inverse options hedged with a perpetual.
 [accounting](https://voltradingstrats.readthedocs.io/en/latest/theory.html) ·
 [limitations](https://voltradingstrats.readthedocs.io/en/latest/limitations.html)
 
-![Hourly coin NAV falls furthest at a 5 bp hedge fee, followed by 3.5 bp and 1.5 bp.](https://raw.githubusercontent.com/ArturSepp/VolTradingStrats/main/docs/_static/inverse_straddles.png)
+![Top: hourly coin NAV ends at 1.015 with zero explicit fees and at 0.896, 0.805 and 0.743 with hedge fees of 1.5, 3.5 and 5 bp. Bottom: the seven signed flows at 3.5 bp. The perpetual gain of 0.174 coin exceeds the option loss of 0.160 coin. Hedge fees of 0.169 coin and option fees of 0.040 coin produce the net loss.](https://raw.githubusercontent.com/ArturSepp/VolTradingStrats/main/docs/_static/inverse_straddles.png)
 
-*Weekly short straddles on one synthetic path, hedged hourly with a perpetual. The three accounts
-trade the same contracts and differ in the hedge fee only. See the
-[first highlighted example](#highlighted-examples).*
+*Weekly short straddles on one synthetic path, hedged hourly with a perpetual. The four accounts
+trade the same contracts and differ in fees only. The bars split the 3.5 bp result into the seven
+signed flows of `vts.FLOWS`. See the [first highlighted example](#highlighted-examples).*
 
 ---
 
@@ -88,6 +88,7 @@ performance reporting. Order queues, market depth and broker margin are outside 
 
 - For equity option screening with entry signals, profit targets and stop-losses, see [Optopsy](https://github.com/goldspanlabs/optopsy).
 - For equity portfolios with option overlays and a Rust engine, see [options_portfolio_backtester](https://github.com/lambdaclass/options_portfolio_backtester).
+- For daily index and single-stock option strategies with an ORATS data pipeline, volatility forecasting and Reg T margin, see [volatility-trading](https://github.com/anthonymakarewicz/volatility-trading).
 - For configurable backtest liquidation or live Deribit connectivity, see NautilusTrader's [simulated liquidation](https://nautilustrader.io/docs/rust-api-latest/nautilus_backtest/config/struct.SimulatedVenueConfigBuilder.html) and [Deribit integration](https://nautilustrader.io/docs/latest/integrations/deribit/).
 
 ## Installation
@@ -253,7 +254,8 @@ perpetual and settles at the next Friday's index. It starts with one coin on 5 J
 The first week seeds the account and 59 rolls follow through 28 February 2025. The market is one
 synthetic path with seed 0 and 55% implied volatility. Annualised realised volatility over all
 10,080 hourly log returns is 54.8790%. The four replays trade the same contracts and differ in
-fees only. The figure at the top of this page shows the three paid cases.
+fees only. The figure at the top of this page shows the four NAV paths and the seven flows at
+3.5 bp.
 
 ```python
 from option_chain_analytics import OptionsDataDFs

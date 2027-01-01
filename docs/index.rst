@@ -8,7 +8,7 @@ Software citation: `CITATION.cff <https://github.com/ArturSepp/VolTradingStrats/
 
 Install with ``python -m pip install vol-trading-strats``. The package requires Python 3.12 or later. The lessons come with the source checkout.
 
-VolTradingStrats is a Python library for constructing, backtesting and analysing volatility trading strategies with options. Build option portfolios, simulate delta hedging and execution, and attribute profit and loss to option positions, hedges, transaction costs and funding.
+VolTradingStrats backtests volatility trading strategies with options: point-in-time contract selection, delta-hedged account replay, and P&L attribution to options, hedges, costs and funding. Write a strategy once as a dated list of option trades. Replay that list in an account with stated sizing, settlement, hedging and cost conventions.
 
 Start with a weekly inverse straddle hedged hourly with a perpetual. Keep the contracts fixed across scenarios and trace the effect of fees, hedge execution and funding on NAV.
 
@@ -22,9 +22,9 @@ From the source checkout, run ``python examples/inverse_straddles.py``. The twel
 The account starts with one coin on 5 January 2024 at 08:00 UTC. The first week seeds net asset value (NAV). Observe the chain on Fridays and replay the positions hourly through 28 February 2025 at 08:00 UTC. Annualised realised volatility is 54.8790% over all 10,080 hourly log returns, against 55% implied.
 
 .. figure:: _static/inverse_straddles.png
-   :alt: Hourly coin NAV falls furthest at a 5 bp hedge fee, followed by 3.5 bp and 1.5 bp.
+   :alt: Top: hourly coin NAV ends at 1.015 with zero explicit fees and at 0.896, 0.805 and 0.743 with hedge fees of 1.5, 3.5 and 5 bp. Bottom: the seven signed flows at 3.5 bp. The perpetual gain of 0.174 coin exceeds the option loss of 0.160 coin. Hedge fees of 0.169 coin and option fees of 0.040 coin produce the net loss.
 
-   One synthetic path, seed 0. Each paid case fills options at mark and charges 3 basis points (bp) at entry and 1.5 bp on in-the-money delivery. The 12.5% caps use midpoint premium at entry and intrinsic value at expiry. Only the perpetual hedge fee varies. Regenerate with ``python -m tools.figures`` using the calculation in ``examples/inverse_straddles.py``.
+   One synthetic path, seed 0. Each paid case fills options at mark and charges 3 basis points (bp) at entry and 1.5 bp on in-the-money delivery. The 12.5% caps use midpoint premium at entry and intrinsic value at expiry. Only the perpetual hedge fee varies between the paid cases. The bars show the seven signed flows at 3.5 bp. Regenerate with ``python -m tools.figures`` using the calculation in ``examples/inverse_straddles.py``.
 
 .. literalinclude:: ../README.md
    :language: python
@@ -103,6 +103,7 @@ When to use something else
 
 - For equity option screening with entry signals, profit targets and stop-losses, see `Optopsy <https://github.com/goldspanlabs/optopsy>`_.
 - For equity portfolios with option overlays and a Rust engine, see `options_portfolio_backtester <https://github.com/lambdaclass/options_portfolio_backtester>`_.
+- For daily index and single-stock option strategies with an ORATS data pipeline, volatility forecasting and Reg T margin, see `volatility-trading <https://github.com/anthonymakarewicz/volatility-trading>`_.
 - For configurable backtest liquidation or live Deribit connectivity, see NautilusTrader’s `simulated liquidation <https://nautilustrader.io/docs/rust-api-latest/nautilus_backtest/config/struct.SimulatedVenueConfigBuilder.html>`_ and `Deribit integration <https://nautilustrader.io/docs/latest/integrations/deribit/>`_.
 
 .. toctree::

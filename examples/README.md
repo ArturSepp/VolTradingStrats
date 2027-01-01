@@ -5,7 +5,7 @@
 Implemented in [VolTradingStrats](https://github.com/ArturSepp/VolTradingStrats).
 Software citation: [CITATION.cff](https://github.com/ArturSepp/VolTradingStrats/blob/main/CITATION.cff).
 
-Run each file from the source root after installing the library. All use deterministic OCA panels.
+Run each file from the source root after installing the library. All use deterministic OCA panels. OCA is OptionChainAnalytics and VTS is VolTradingStrats.
 
 1. [Screen calls](first_success.py) and compare the opportunity set with actual selected contracts.
 2. [Construct multi-leg packages](multi_leg.py) using linked and independent strikes.

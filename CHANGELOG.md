@@ -4,6 +4,8 @@ This file records public changes to VolTradingStrats.
 
 ## [Unreleased]
 
+- Changed the inverse options study guide and the `inverse_chart` illustration of hedge fees and cash flows.
+
 ## [0.4.0] - 2026-12-31
 
 This is the first release on PyPI. Install with `python -m pip install vol-trading-strats`.
