@@ -13,6 +13,7 @@ from urllib.parse import unquote, urlsplit
 import numpy as np
 import pandas as pd
 
+import vol_trading_strats as vts
 from examples import inverse_straddles
 from tools import figures
 
@@ -188,16 +189,30 @@ def test_paper_readme_contract() -> None:
 
 
 def test_inverse_figure() -> None:
-    """Compare every plotted UTC observation and legend label to the paid replays."""
+    """Compare every hourly NAV and reconcile the seven signed flows to the final account."""
     _, _, ledgers = inverse_straddles.calculate()
     chart = figures.inverse_chart(ledgers)
-    (ax,) = chart.axes
+    assert len(chart.axes) == 2
+    ax, flows = chart.axes
     assert ax.get_xlabel() == "Date (UTC)"
     assert ax.get_ylabel() == "NAV in coin"
-    labels = ["1.5 bp", "3.5 bp", "5 bp"]
+    labels = ["Zero explicit fees", "1.5 bp", "3.5 bp", "5 bp"]
+    assert list(ledgers) == labels
+    assert ax.get_legend().get_title().get_text() == "Fee case"
     assert [text.get_text() for text in ax.get_legend().get_texts()] == labels
     for line, label in zip(ax.lines, labels, strict=True):
-        expected = ledgers[label].hourly.nav["Short Straddle"]
+        expected = ledgers[label].hourly.nav[inverse_straddles.BOOK]
         assert line.get_label() == label
         assert pd.DatetimeIndex(line.get_xdata()).equals(expected.index)
         np.testing.assert_array_equal(line.get_ydata(), expected.to_numpy())
+
+    hourly = ledgers["3.5 bp"].hourly
+    assert flows.get_title(loc="left") == "Cumulative flows at a 3.5 bp hedge fee"
+    assert flows.get_xlabel() == "Coin"
+    assert flows.yaxis_inverted()
+    assert [tick.get_text() for tick in flows.get_yticklabels()] == list(vts.FLOWS)
+    widths = [bar.get_width() for bar in flows.patches]
+    totals = [hourly[name][inverse_straddles.BOOK].sum() for name in vts.FLOWS]
+    np.testing.assert_array_equal(widths, totals)
+    assert [label.get_text() for label in flows.texts] == [f"{x:+z.3f}" for x in totals]
+    assert abs(1 + sum(widths) - hourly.nav[inverse_straddles.BOOK].iloc[-1]) < 1e-10
