@@ -439,7 +439,8 @@ software, and cite the paper where you use the inverse option methods.
   volume={24},
   number={7},
   pages={851--869},
-  doi={10.1080/14697688.2024.2364804}
+  doi={10.1080/14697688.2024.2364804},
+  url={https://www.tandfonline.com/doi/full/10.1080/14697688.2024.2364804}
 }
 ```
 
