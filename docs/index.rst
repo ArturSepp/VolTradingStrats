@@ -8,7 +8,7 @@ Software citation: `CITATION.cff <https://github.com/ArturSepp/VolTradingStrats/
 
 Install with ``python -m pip install vol-trading-strats``. The package requires Python 3.12 or later. The lessons come with the source checkout.
 
-VolTradingStrats is a Python library for constructing, backtesting and analysing volatility trading strategies with options. Build option portfolios, simulate delta hedging and execution, and attribute profit and loss to option positions, hedges, transaction costs and funding.
+VolTradingStrats backtests volatility trading strategies with options: point-in-time contract selection, delta-hedged account replay, and P&L attribution to options, hedges, costs and funding. Write a strategy once as a dated list of option trades. Replay that list in an account with stated sizing, settlement, hedging and cost conventions.
 
 Start with a weekly inverse straddle hedged hourly with a perpetual. Keep the contracts fixed across scenarios and trace the effect of fees, hedge execution and funding on NAV.
 
@@ -103,6 +103,7 @@ When to use something else
 
 - For equity option screening with entry signals, profit targets and stop-losses, see `Optopsy <https://github.com/goldspanlabs/optopsy>`_.
 - For equity portfolios with option overlays and a Rust engine, see `options_portfolio_backtester <https://github.com/lambdaclass/options_portfolio_backtester>`_.
+- For daily index and single-stock option strategies with an ORATS data pipeline, volatility forecasting and Reg T margin, see `volatility-trading <https://github.com/anthonymakarewicz/volatility-trading>`_.
 - For configurable backtest liquidation or live Deribit connectivity, see NautilusTrader’s `simulated liquidation <https://nautilustrader.io/docs/rust-api-latest/nautilus_backtest/config/struct.SimulatedVenueConfigBuilder.html>`_ and `Deribit integration <https://nautilustrader.io/docs/latest/integrations/deribit/>`_.
 
 .. toctree::

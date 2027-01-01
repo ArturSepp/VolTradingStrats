@@ -19,7 +19,7 @@ equity options and coin-settled inverse options hedged with a perpetual.
 [![Docs](https://readthedocs.org/projects/voltradingstrats/badge/?version=latest)](https://voltradingstrats.readthedocs.io/en/latest/)
 [![License](https://img.shields.io/github/license/ArturSepp/VolTradingStrats.svg?style=flat-square)](https://github.com/ArturSepp/VolTradingStrats/blob/main/LICENSE)
 
-**Paper:** Lucic and Sepp (2024), [Valuation and hedging of cryptocurrency inverse options](https://doi.org/10.1080/14697688.2024.2364804), *Quantitative Finance* 24(7), 851–869 · [replication code](https://github.com/ArturSepp/VolTradingStrats/blob/main/papers/crypto_options_qf_2024/README.md)
+**Paper:** Lucic and Sepp (2024), [Valuation and hedging of cryptocurrency inverse options](https://doi.org/10.1080/14697688.2024.2364804), *Quantitative Finance* 24(7), 851–869 · [replication code](https://github.com/ArturSepp/VolTradingStrats/blob/main/papers/crypto_options_qf_2024/README.md) · [all publications and BibTeX](https://artursepp.github.io/ArturSepp/publications/?utm_source=github&utm_medium=readme&utm_campaign=VolTradingStrats&utm_content=publications)
 
 **Documentation:** [voltradingstrats.readthedocs.io](https://voltradingstrats.readthedocs.io/en/latest/) ·
 [API](https://voltradingstrats.readthedocs.io/en/latest/api.html) ·
@@ -88,6 +88,7 @@ performance reporting. Order queues, market depth and broker margin are outside 
 
 - For equity option screening with entry signals, profit targets and stop-losses, see [Optopsy](https://github.com/goldspanlabs/optopsy).
 - For equity portfolios with option overlays and a Rust engine, see [options_portfolio_backtester](https://github.com/lambdaclass/options_portfolio_backtester).
+- For daily index and single-stock option strategies with an ORATS data pipeline, volatility forecasting and Reg T margin, see [volatility-trading](https://github.com/anthonymakarewicz/volatility-trading).
 - For configurable backtest liquidation or live Deribit connectivity, see NautilusTrader's [simulated liquidation](https://nautilustrader.io/docs/rust-api-latest/nautilus_backtest/config/struct.SimulatedVenueConfigBuilder.html) and [Deribit integration](https://nautilustrader.io/docs/latest/integrations/deribit/).
 
 ## Installation
