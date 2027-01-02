@@ -73,7 +73,7 @@
   "papers/crypto_options_qf_2024/replication/trace.py": "fc5a4b160d545474cdfc85b7dfa126bf94925401d2d46db3c36b759e40a3a04f",
   "papers/crypto_options_qf_2024/replication/trades.py": "fd4f6ee0df90e55051434f90b9dc622e868e7a6ed7b1fa407aa1a529582245db",
   "papers/crypto_options_qf_2024/replication/validation.py": "badfa27354aa76174a16abbfe9e6e9050a690b163ebf46ca4a7c862a4cadd273",
-  "pyproject.toml": "dd002e68cc7f0fecaa8711bb5990f0b10bf74e626155e28b05b2df25daddb6de",
+  "pyproject.toml": "92074750bb8b25155af9ef8e25bba7968458de82d0613c44f101b28e8ad43493",
   "src/vol_trading_strats/__init__.py": "8ed1535e06478620df0c1dc86d6b33a53cdb151d8cbbd2fd5775b06ab9d88c18",
   "src/vol_trading_strats/backtest/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "src/vol_trading_strats/backtest/account.py": "248be0e666d98b99264a5d1e929cc0acd484720657a88385bccb9163875f26a8",
@@ -126,5 +126,5 @@
   "tests/test_volatility_risk_premium.py": "2991a8828150a0f6b3021d037514b61977885537e61ae4988e9e7b5893c932bd",
   "tools/figures.py": "aa424af0f58b88106b78c759a2077764f1b1f3c8760217dc104182157fba95b4",
   "tools/verify_distribution.py": "46b85345e1e4bbc20ddd19c36f8b43a60687bfeb42138ac56495cc9faca905ad",
-  "uv.lock": "869d77b0e00bfeca57614f67e6b1a042148565aed7e21a69af885ba787fd4c9b"
+  "uv.lock": "191cb700d908858b8405bd72dc8e40af44b1618cf31865f23596661b6a6e8468"
 }
